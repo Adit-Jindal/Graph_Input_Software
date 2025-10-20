@@ -11,8 +11,14 @@
 </head>
 <body>
   <h2>{{ question['statement'] }}</h2>
-  
+
   <div id="cy"></div>
+
+  <!-- Input box for non-reconstruction questions -->
+  <div id="answerBoxContainer" style="display:none;">
+      <label for="userAnswer">Your Answer:</label><br>
+      <textarea id="userAnswer" rows="3" style="width:600px;" placeholder="Enter your answer here..."></textarea>
+  </div>
 
   <button id="addNodeBtn">Add Node</button>
   <button id="addEdgeBtn">Add Edge</button>
@@ -45,92 +51,73 @@
     layout: { name: 'breadthfirst', directed: true }
   });
 
-  const historyStack = [];
-
-  // Only enable drawing buttons for reconstruction
+  // Show answer box for non-reconstruction types
   if(inputType !== 'reconstruction'){
+      document.getElementById('answerBoxContainer').style.display = 'block';
       document.getElementById('addNodeBtn').style.display = 'none';
       document.getElementById('addEdgeBtn').style.display = 'none';
       document.getElementById('undoBtn').style.display = 'none';
       document.getElementById('clearBtn').style.display = 'none';
   }
 
-  // Add Node button
+  // Reconstruction buttons
+  const historyStack = [];
+  let edgeStart = null;
+
   document.getElementById("addNodeBtn").onclick = () => {
-    let nodeId = prompt("Enter node name:");
-    if (!nodeId) return;
-    nodeId = nodeId.trim();
-    if (!nodeId) return;
-
-    if (cy.getElementById(nodeId).length > 0) {
-      alert("Node with this ID already exists.");
-      return;
-    }
-
+    const id = prompt("Enter node name:");
+    if(!id) return;
+    if(cy.getElementById(id).length>0){ alert("Node exists"); return; }
     const bbox = cy.container().getBoundingClientRect();
-    const x = bbox.width / 2 + (Math.random() - 0.5) * 50;
-    const y = bbox.height / 2 + (Math.random() - 0.5) * 50;
-
-    const node = cy.add({ data: { id: nodeId }, position: { x, y } });
-    historyStack.push({ action: 'addNode', element: node });
+    const x = bbox.width/2 + (Math.random()-0.5)*50;
+    const y = bbox.height/2 + (Math.random()-0.5)*50;
+    const node = cy.add({ data:{id}, position:{x,y} });
+    historyStack.push({action:'addNode', element:node});
   };
 
-  // Add Edge button
-  let edgeStart = null;
   document.getElementById("addEdgeBtn").onclick = () => {
-    alert("Click first node for edge start, then second node for edge end.");
-    cy.once('tap', 'node', evt => {
-      edgeStart = evt.target.id();
-      cy.once('tap', 'node', evt2 => {
-        const edgeEnd = evt2.target.id();
-        if (edgeStart === edgeEnd) {
-          alert("Cannot create self-loop edge.");
-          return;
-        }
-        if (cy.edges().some(edge => edge.data('source') === edgeStart && edge.data('target') === edgeEnd)) {
-          alert("Edge already exists.");
-          return;
-        }
-
-        let position = null;
-        if (inputType === "reconstruction") {
-          position = prompt("Is this a left or right child? (leave blank if not applicable)", "left");
-          if (position && !["left","right"].includes(position.toLowerCase())) position = null;
-          else if(position) position = position.toLowerCase();
-        }
-
-        const edge = cy.add({ data: { source: edgeStart, target: edgeEnd, position } });
-        historyStack.push({ action: 'addEdge', element: edge });
-        edgeStart = null;
-      });
+    alert("Click first node, then second node for edge.");
+    cy.once('tap','node', evt=>{
+        edgeStart = evt.target.id();
+        cy.once('tap','node', evt2=>{
+            const edgeEnd = evt2.target.id();
+            if(edgeStart===edgeEnd){ alert("Self-loop not allowed"); return; }
+            if(cy.edges().some(e=>e.data('source')===edgeStart && e.data('target')===edgeEnd)){ alert("Edge exists"); return; }
+            let position=null;
+            if(inputType==="reconstruction"){
+                position=prompt("Left or right child?","left");
+                if(position && !["left","right"].includes(position.toLowerCase())) position=null;
+                else if(position) position=position.toLowerCase();
+            }
+            const edge = cy.add({data:{source:edgeStart,target:edgeEnd,position}});
+            historyStack.push({action:'addEdge',element:edge});
+            edgeStart=null;
+        });
     });
   };
 
-  document.getElementById("undoBtn").onclick = () => {
-    if(historyStack.length === 0) return;
+  document.getElementById("undoBtn").onclick = ()=>{
+    if(historyStack.length===0){ alert("Nothing to undo"); return; }
     const last = historyStack.pop();
     last.element.remove();
   };
-
-  document.getElementById("clearBtn").onclick = () => {
-    if(confirm("Erase all nodes and edges?")){
-        cy.elements().remove();
-        historyStack.length = 0;
-    }
+  document.getElementById("clearBtn").onclick = ()=>{
+    if(confirm("Erase all?")){ cy.elements().remove(); historyStack.length=0; }
   };
 
+  // Submit button
   document.getElementById("submitBtn").onclick = async () => {
     let answer;
-    if(inputType === 'reconstruction'){
+    if(inputType==="reconstruction"){
         answer = { elements: cy.json().elements };
-        answer.elements.edges.forEach(e => { if(!("position" in e.data)) e.data.position=null; });
+        answer.elements.edges.forEach(e=>{ if(!("position" in e.data)) e.data.position=null; });
     } else {
-        answer = {}; // For other types, submission handled differently if needed
+        answer = document.getElementById('userAnswer').value.trim();
     }
 
     const res = await fetch("/api/submit_answer", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type":"application/json"},
         body: JSON.stringify({
             input_type: inputType,
             question_id: questionId,
@@ -138,9 +125,8 @@
             difficulty: "hard"
         })
     });
-
     const data = await res.json();
-    alert(JSON.stringify(data, null, 2));
+    alert(JSON.stringify(data,null,2));
   };
 </script>
 </body>

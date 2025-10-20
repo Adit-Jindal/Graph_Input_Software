@@ -35,17 +35,23 @@ def submit_answer():
 
     solution = question.get("solution", {})
 
-    # Reconstruction
     if input_type == "reconstruction":
         from logic.process_reconstruction import process_reconstruction_submission
+        from logic.process_reconstruction import HINT_TEMPLATES  # now inside process_reconstruction
         result = process_reconstruction_submission(
             user_json=data["answer"],
             solution_json=solution,
+            hint_templates=HINT_TEMPLATES,
             difficulty=difficulty
         )
-    # Add other input types here (list, cytoscape, number) if needed
     else:
-        result = {"error": f"Unsupported input type: {input_type}"}
+        # For non-reconstruction, accept list or string input
+        result = {
+            "correct": None,
+            "user_answer": data["answer"],
+            "solution": solution,
+            "message": "Answer received. Processing logic not yet implemented."
+        }
 
     return jsonify(result)
 

@@ -1,6 +1,5 @@
 from logic.reconstruct_compare import diff_reconstr
 
-# Hint templates now defined here, no longer in question JSON
 HINT_TEMPLATES = {
     "reconst_missing_nodes": {
         "wrong": "Your tree is missing {0} nodes.",
@@ -24,11 +23,11 @@ HINT_TEMPLATES = {
     }
 }
 
-def process_reconstruction_submission(user_json, solution_json, difficulty):
-    """
-    Compare user's reconstruction with solution and generate hints.
-    """
+def process_reconstruction_submission(user_json, solution_json, hint_templates, difficulty):
     results = diff_reconstr(user_json, solution_json)
+
+    if all(v[0] for v in results.values()):
+        return {"correct": True, "differences": [], "hints": ["Perfect! Your reconstruction is correct."]}
 
     check_order = [
         "reconst_missing_nodes",
@@ -40,29 +39,19 @@ def process_reconstruction_submission(user_json, solution_json, difficulty):
 
     hint_texts = []
     filtered_differences = []
-    failed_key = None
 
     for key in check_order:
-        if key not in results: 
-            continue
+        if key not in results: continue
         verdict, params = results[key]
-        template_data = HINT_TEMPLATES.get(key, {})
-        text_template = template_data.get("correct" if verdict else "wrong", key)
-        try:
-            text = text_template.format(*params)
-        except:
-            text = text_template
+        template_data = hint_templates.get(key)
+        if not template_data: continue
+        text_template = template_data.get("correct") if verdict else template_data.get("wrong")
+        try: text = text_template.format(*params)
+        except Exception: text = text_template
         hint_texts.append(text)
         filtered_differences.append({"label": key, "params": params, "passed": verdict})
-        if not verdict:
-            break  # Stop at first failed check
+        if not verdict: break
 
-    if difficulty == "easy" and hint_texts:
-        hint_texts = [hint_texts[-1]]  # Only last failed hint for easy
+    if difficulty == "easy" and hint_texts: hint_texts = [hint_texts[-1]]
 
-    correct = all(v[0] for v in results.values())
-    return {
-        "correct": correct,
-        "differences": filtered_differences,
-        "hints": hint_texts
-    }
+    return {"correct": False, "differences": filtered_differences, "hints": hint_texts}
