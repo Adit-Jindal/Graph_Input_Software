@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Graph Tutor - Question</title>
+  <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+  <style>
+    #cy { width: 600px; height: 400px; border:1px solid #ccc; display:block; margin-bottom:10px; }
+    button { margin: 5px; }
+  </style>
+</head>
+<body>
+  <h2>{{ question['statement'] }}</h2>
+  
+  <div id="cy"></div>
+
+  <button id="addNodeBtn">Add Node</button>
+  <button id="addEdgeBtn">Add Edge</button>
+  <button id="submitBtn">Submit Answer</button>
+
+  <script>
+    // Initialize Cytoscape with an empty graph for user input
+    const cy = cytoscape({
+      container: document.getElementById('cy'),
+      elements: [],
+      style: [
+        { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#66b' } },
+        { selector: 'edge', style: { 'width': 2, 'line-color': '#ccc' } }
+      ],
+      layout: { name: 'grid' }
+    });
+
+    // Add Node button
+    document.getElementById("addNodeBtn").onclick = () => {
+      let nodeId = prompt("Enter node name:");
+      if (!nodeId) return;
+      nodeId = nodeId.trim();
+      if (!nodeId) return;
+      // Prevent duplicate node IDs
+      if (cy.getElementById(nodeId).length > 0) {
+        alert("Node with this ID already exists.");
+        return;
+      }
+      cy.add({ data: { id: nodeId } });
+      cy.layout({ name: 'grid' }).run();
+    };
+
+    // Add Edge button
+    let edgeStart = null;
+    document.getElementById("addEdgeBtn").onclick = () => {
+      alert("Click first node for edge start, then second node for edge end.");
+      cy.once('tap', 'node', evt => {
+        edgeStart = evt.target.id();
+        cy.once('tap', 'node', evt2 => {
+          const edgeEnd = evt2.target.id();
+          if (edgeStart === edgeEnd) {
+            alert("Cannot create self-loop edge.");
+            return;
+          }
+          // Prevent duplicate edges
+          if (cy.edges().some(edge => edge.data('source') === edgeStart && edge.data('target') === edgeEnd)) {
+            alert("Edge already exists.");
+            return;
+          }
+          cy.add({ data: { source: edgeStart, target: edgeEnd } });
+          cy.layout({ name: 'grid' }).run();
+          edgeStart = null;
+        });
+      });
+    };
+
+    // Submit button
+    document.getElementById("submitBtn").onclick = async () => {
+      const answer = cy.json();
+      const res = await fetch("/api/submit_answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          input_type: "cytoscape",
+          answer,
+          solution: {{ question["solution"]|tojson }}
+        })
+      });
+      const data = await res.json();
+      alert(JSON.stringify(data, null, 2));
+    };
+  </script>
+</body>
+</html>

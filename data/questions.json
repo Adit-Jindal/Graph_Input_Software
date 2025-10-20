@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "type": "shortest_path",
+    "difficulty": "easy",
+    "statement": "Find the shortest path from A to D.",
+    "solution": {
+      "elements": [
+        {"data": {"id": "A"}}, {"data": {"id": "B"}}, {"data": {"id": "D"}},
+        {"data": {"source": "A", "target": "B"}},
+        {"data": {"source": "B", "target": "D"}}
+      ]
+    },
+    "hints": {
+      "hard": "Try connecting A and D directly.",
+      "medium": "Think of nodes that connect A to D.",
+      "easy": "The path goes through B."
+    }
+  }
+]
