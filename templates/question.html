@@ -21,12 +21,13 @@
   <button id="clearBtn">Clear Graph</button>
 
 <script>
-  const inputType = "{{ question["input_type"] }}";
-  const questionId = {{ question["id"] }};
+  const inputType = "{{ question['input_type'] }}";
+  const questionId = {{ question['id'] }};
+  const initialGraph = {{ question.get('graph', {'elements': {'nodes': [], 'edges': []}}) | tojson }};
 
   const cy = cytoscape({
     container: document.getElementById('cy'),
-    elements: [],
+    elements: inputType === 'reconstruction' ? [] : initialGraph.elements,
     style: [
       { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#66b', 'text-valign': 'center', 'color': '#fff' } },
       { selector: 'edge', style: { 
@@ -44,8 +45,15 @@
     layout: { name: 'breadthfirst', directed: true }
   });
 
-  // History stack for undo
   const historyStack = [];
+
+  // Only enable drawing buttons for reconstruction
+  if(inputType !== 'reconstruction'){
+      document.getElementById('addNodeBtn').style.display = 'none';
+      document.getElementById('addEdgeBtn').style.display = 'none';
+      document.getElementById('undoBtn').style.display = 'none';
+      document.getElementById('clearBtn').style.display = 'none';
+  }
 
   // Add Node button
   document.getElementById("addNodeBtn").onclick = () => {
@@ -59,7 +67,6 @@
       return;
     }
 
-    // Place node near center
     const bbox = cy.container().getBoundingClientRect();
     const x = bbox.width / 2 + (Math.random() - 0.5) * 50;
     const y = bbox.height / 2 + (Math.random() - 0.5) * 50;
@@ -88,12 +95,8 @@
         let position = null;
         if (inputType === "reconstruction") {
           position = prompt("Is this a left or right child? (leave blank if not applicable)", "left");
-          if (position && !["left", "right"].includes(position.toLowerCase())) {
-            alert("Invalid input. Use 'left', 'right', or leave blank.");
-            position = null;
-          } else if (position) {
-            position = position.toLowerCase();
-          }
+          if (position && !["left","right"].includes(position.toLowerCase())) position = null;
+          else if(position) position = position.toLowerCase();
         }
 
         const edge = cy.add({ data: { source: edgeStart, target: edgeEnd, position } });
@@ -103,43 +106,42 @@
     });
   };
 
-  // Undo button
   document.getElementById("undoBtn").onclick = () => {
-    if (historyStack.length === 0) {
-      alert("Nothing to undo.");
-      return;
-    }
-    const lastAction = historyStack.pop();
-    lastAction.element.remove();
+    if(historyStack.length === 0) return;
+    const last = historyStack.pop();
+    last.element.remove();
   };
 
-  // Clear button
   document.getElementById("clearBtn").onclick = () => {
-    if (confirm("Erase all nodes and edges?")) {
-      cy.elements().remove();
-      historyStack.length = 0;
+    if(confirm("Erase all nodes and edges?")){
+        cy.elements().remove();
+        historyStack.length = 0;
     }
   };
 
-  // Submit button
   document.getElementById("submitBtn").onclick = async () => {
-    const answer = cy.json();
-    answer.elements.edges.forEach(e => {
-      if (!("position" in e.data)) e.data.position = null;
-    });
+    let answer;
+    if(inputType === 'reconstruction'){
+        answer = { elements: cy.json().elements };
+        answer.elements.edges.forEach(e => { if(!("position" in e.data)) e.data.position=null; });
+    } else {
+        answer = {}; // For other types, submission handled differently if needed
+    }
 
     const res = await fetch("/api/submit_answer", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        input_type: inputType,
-        question_id: questionId,
-        answer,
-        difficulty: "hard"
-      })
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            input_type: inputType,
+            question_id: questionId,
+            answer,
+            difficulty: "hard"
+        })
     });
 
     const data = await res.json();
     alert(JSON.stringify(data, null, 2));
   };
 </script>
+</body>
+</html>

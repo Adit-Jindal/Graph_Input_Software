@@ -22,7 +22,8 @@
       .then(data => {
         const list = document.getElementById('questionList');
         const filtered = data.filter(q => {
-          return (!type || q.input_type === type) && (!difficulty || q.difficulty === difficulty || q.difficulty === undefined);
+          return (!type || q.input_type === type) &&
+                 (!difficulty || q.difficulty === difficulty || q.difficulty === undefined);
         });
 
         if (filtered.length === 0) {

@@ -1,8 +1,8 @@
 {
     "id": 2,
-    "input_type": "reconstruction",
+    "input_type": "shortest_path",
     "statement": "Give the tree for which the traversals are as follow:\nInorder: [1, 2, 3]\nPostorder: [2, 1, 3]",
-    "solution": {
+    "graph": {
         "elements": {
             "nodes": [
                 {

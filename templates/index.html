@@ -12,6 +12,7 @@
         <select id="type" name="type">
             <option value="reconstruction">Reconstruction</option>
             <option value="shortest_path">Shortest Path</option>
+            <!-- add other types if desired -->
         </select><br><br>
 
         <label for="difficulty">Difficulty:</label>
@@ -24,24 +25,10 @@
     </form>
 
     <script>
-        fetch("/api/questions")
-            .then(res => res.json())
-            .then(data => {
-                const list = document.getElementById("questionList");
-                data.forEach(q => {
-                    const li = document.createElement("li");
-                    const a = document.createElement("a");
-                    a.href = `/question/${q.id}`;
-                    a.textContent = `${q.type} (${q.difficulty})`;
-                    li.appendChild(a);
-                    list.appendChild(li);
-                });
-            });
         document.getElementById("startForm").onsubmit = function(e) {
             e.preventDefault();
             const type = document.getElementById('type').value;
             const difficulty = document.getElementById('difficulty').value;
-            // Redirect to a page that will list matching questions
             const params = new URLSearchParams({ type, difficulty });
             window.location.href = "/questions?" + params.toString();
         };
