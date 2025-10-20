@@ -1,0 +1,124 @@
+{
+    "id": 2,
+    "input_type": "reconstruction",
+    "statement": "Give the tree for which the traversals are as follow:\nInorder: [1, 2, 3]\nPostorder: [2, 1, 3]",
+    "solution": {
+        "elements": {
+            "nodes": [
+                {
+                    "data": {
+                        "id": "1"
+                    },
+                    "position": {
+                        "x": -32,
+                        "y": -123
+                    },
+                    "group": "nodes",
+                    "removed": false,
+                    "selected": false,
+                    "selectable": true,
+                    "locked": false,
+                    "grabbable": true,
+                    "pannable": false,
+                    "classes": ""
+                },
+                {
+                    "data": {
+                        "id": "2"
+                    },
+                    "position": {
+                        "x": -118,
+                        "y": 2
+                    },
+                    "group": "nodes",
+                    "removed": false,
+                    "selected": false,
+                    "selectable": true,
+                    "locked": false,
+                    "grabbable": true,
+                    "pannable": false,
+                    "classes": ""
+                },
+                {
+                    "data": {
+                        "id": "3"
+                    },
+                    "position": {
+                        "x": 47,
+                        "y": 5
+                    },
+                    "group": "nodes",
+                    "removed": false,
+                    "selected": true,
+                    "selectable": true,
+                    "locked": false,
+                    "grabbable": true,
+                    "pannable": false,
+                    "classes": ""
+                }
+            ],
+            "edges": [
+                {
+                    "data": {
+                        "source": "1",
+                        "target": "2",
+                        "id": "db0784cb-3a8c-49d5-84bb-3d38caee15de"
+                    },
+                    "position": {
+                        "x": 0,
+                        "y": 0
+                    },
+                    "group": "edges",
+                    "removed": false,
+                    "selected": false,
+                    "selectable": true,
+                    "locked": false,
+                    "grabbable": true,
+                    "pannable": true,
+                    "classes": ""
+                },
+                {
+                    "data": {
+                        "source": "1",
+                        "target": "3",
+                        "id": "ca6534c4-fbc1-49ff-97ef-92819ce76cb5"
+                    },
+                    "position": {
+                        "x": 0,
+                        "y": 0
+                    },
+                    "group": "edges",
+                    "removed": false,
+                    "selected": false,
+                    "selectable": true,
+                    "locked": false,
+                    "grabbable": true,
+                    "pannable": true,
+                    "classes": ""
+                }
+            ]
+        }
+    },
+    "hint_templates": {
+        "reconst_missing_nodes": {
+            "wrong": "Your tree is missing {0} nodes.",
+            "correct": "Your tree has the correct number of nodes."
+        },
+        "reconst_cycle_exists": {
+            "wrong": "Your structure has a cycle.",
+            "correct": "Your structure has no cycles."
+        },
+        "reconst_incorrect_root": {
+            "wrong": "Root node is incorrect \u2014 it should be {0}.",
+            "correct": "Root node is correct."
+        },
+        "reconst_parent_child_pairs": {
+            "wrong": "{0} vertices do not have correct parents.",
+            "correct": "All parent-child relationships are correct."
+        },
+        "reconst_child_nodes_order": {
+            "wrong": "Order of child nodes differs for {0} nodes.",
+            "correct": "Child node order matches perfectly."
+        }
+    }
+}
