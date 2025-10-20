@@ -2,21 +2,21 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Add New Question</title>
+  <title>Add/Edit Question</title>
   <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
   <style>
     body { font-family: sans-serif; margin: 20px; }
-    #cy { width: 600px; height: 400px; border:1px solid #ccc; display:none; margin-top:10px; }
+    #cySolution, #cyGraph { width: 600px; height: 400px; border:1px solid #ccc; display:none; margin-top:10px; }
     textarea, input[type=text] { width: 600px; }
     label { display: block; margin-top: 10px; }
-    .controls { margin-top: 10px; }
     button { margin-right: 6px; }
   </style>
 </head>
 <body>
-  <h1>Add New Question</h1>
+  <h1>Add/Edit Question</h1>
 
   <label>ID: <input type="number" id="qid" /></label>
+
   <label>Type:
     <select id="qtype">
       <option value="preorder">Pre-order</option>
@@ -37,165 +37,111 @@
   <label>Statement:</label>
   <textarea id="statement" placeholder="Enter problem statement here..."></textarea>
 
-  <!-- Cytoscape Area -->
-  <div id="cy"></div>
-  <div class="controls" id="cyControls" style="display:none;">
+  <!-- Solution Cytoscape for Reconstruction -->
+  <div id="cySolution"></div>
+  <div id="cySolutionControls" style="display:none;">
     <button id="addNodeBtn">➕ Add Node</button>
     <button id="addEdgeBtn">🔗 Add Edge</button>
     <button id="undoBtn">↩ Undo</button>
   </div>
 
+  <!-- Optional Graph for non-reconstruction questions -->
+  <div id="cyGraph"></div>
+
+  <!-- Inputs for non-reconstruction answers -->
   <div id="listInput" style="display:none;">
     <label>Expected Node List (comma-separated):</label>
     <input type="text" id="nodeList" placeholder="e.g. A, B, C, D" />
   </div>
-
   <div id="edgeInput" style="display:none;">
     <label>Expected Edges (source-target, comma-separated):</label>
     <input type="text" id="edgeList" placeholder="e.g. A-B, B-C, C-D" />
   </div>
 
-  <label>Hint Templates (JSON):</label>
-  <textarea id="hintTemplates" rows="10">
-{
-  "reconst_missing_nodes": {
-    "wrong": "Your tree is missing {0} nodes.",
-    "correct": "Your tree has the correct number of nodes."
-  },
-  "reconst_cycle_exists": {
-    "wrong": "Your structure has a cycle.",
-    "correct": "Your structure has no cycles."
-  },
-  "reconst_incorrect_root": {
-    "wrong": "Root node is incorrect — it should be {0}.",
-    "correct": "Root node is correct."
-  },
-  "reconst_parent_child_pairs": {
-    "wrong": "{0} vertices do not have correct parents.",
-    "correct": "All parent-child relationships are correct."
-  },
-  "reconst_child_nodes_order": {
-    "wrong": "Order of child nodes differs for {0} nodes.",
-    "correct": "Child node order matches perfectly."
-  }
-}
-  </textarea>
-
   <button id="saveBtn">💾 Save Question</button>
 
-  <script>
-    const qtype = document.getElementById('qtype');
-    const cyContainer = document.getElementById('cy');
-    const cyControls = document.getElementById('cyControls');
-    const listInput = document.getElementById('listInput');
-    const edgeInput = document.getElementById('edgeInput');
+<script>
+const qtype = document.getElementById('qtype');
+const cySolutionContainer = document.getElementById('cySolution');
+const cySolutionControls = document.getElementById('cySolutionControls');
+const cyGraphContainer = document.getElementById('cyGraph');
+const listInput = document.getElementById('listInput');
+const edgeInput = document.getElementById('edgeInput');
 
-    let addEdgeMode = false;
-    let lastSelectedNode = null;
-    let history = [];
+let addEdgeMode = false;
+let lastSelectedNode = null;
+let history = [];
 
-    const cy = cytoscape({
-      container: cyContainer,
-      style: [
-        { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#4e79a7' } },
-        { selector: 'edge', style: { 'width': 2, 'line-color': '#888', 'target-arrow-shape': 'triangle' } }
-      ],
-      layout: { name: 'grid' }
-    });
+// Cytoscape for solution (reconstruction)
+const cySolution = cytoscape({
+  container: cySolutionContainer,
+  style: [
+    { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#4e79a7' } },
+    { selector: 'edge', style: { 'width': 2, 'line-color': '#888', 'target-arrow-shape': 'triangle' } }
+  ],
+  layout: { name: 'grid' }
+});
 
-    function updateInputView() {
-      const type = qtype.value;
-      cyContainer.style.display = type === 'reconstruction' ? 'block' : 'none';
-      cyControls.style.display = type === 'reconstruction' ? 'block' : 'none';
-      listInput.style.display = ['preorder','postorder','inorder','cycles_cost','cycles_min_cost','longest_cycle','eulerian_path','hamiltonian_path','shortest_path'].includes(type) ? 'block' : 'none';
-      edgeInput.style.display = ['mst','bridges'].includes(type) ? 'block' : 'none';
-    }
-    qtype.onchange = updateInputView;
-    updateInputView();
+// Cytoscape for graph (non-reconstruction)
+const cyGraph = cytoscape({
+  container: cyGraphContainer,
+  style: [
+    { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#f28e2b' } },
+    { selector: 'edge', style: { 'width': 2, 'line-color': '#888', 'target-arrow-shape': 'triangle' } }
+  ],
+  layout: { name: 'grid' }
+});
 
-    // --- Cytoscape Interaction ---
-    document.getElementById('addNodeBtn').onclick = () => {
-      const id = String(cy.nodes().length + 1);
-      cy.add({ group: 'nodes', data: { id } });
-      history.push({ type: 'node', id });
-      cy.center();
-    };
+function updateInputView() {
+  const type = qtype.value;
+  const isReconstruction = type === 'reconstruction';
+  cySolutionContainer.style.display = isReconstruction ? 'block' : 'none';
+  cySolutionControls.style.display = isReconstruction ? 'block' : 'none';
+  cyGraphContainer.style.display = !isReconstruction ? 'block' : 'none';
+  listInput.style.display = ['preorder','postorder','inorder','cycles_cost','cycles_min_cost','longest_cycle','eulerian_path','hamiltonian_path','shortest_path'].includes(type) ? 'block' : 'none';
+  edgeInput.style.display = ['mst','bridges'].includes(type) ? 'block' : 'none';
+}
+qtype.onchange = updateInputView;
+updateInputView();
 
-    document.getElementById('addEdgeBtn').onclick = () => {
-      addEdgeMode = true;
-      alert("Click two nodes to create an edge");
-    };
+// --- Solution Cytoscape Interaction (for reconstruction) ---
+document.getElementById('addNodeBtn').onclick = () => {
+  const id = String(cySolution.nodes().length + 1);
+  cySolution.add({ group: 'nodes', data: { id } });
+  history.push({ type: 'node', id });
+  cySolution.center();
+};
+document.getElementById('addEdgeBtn').onclick = () => { addEdgeMode = true; alert("Click two nodes to create an edge"); };
+cySolution.on('tap', 'node', function(evt) {
+  if (!addEdgeMode) return;
+  const node = evt.target;
+  if (!lastSelectedNode) { lastSelectedNode = node; node.style('background-color', '#f77'); }
+  else {
+    cySolution.add({ group:'edges', data:{ source: lastSelectedNode.id(), target: node.id() } });
+    history.push({ type:'edge', source:lastSelectedNode.id(), target:node.id() });
+    lastSelectedNode.style('background-color','#4e79a7');
+    lastSelectedNode = null;
+    addEdgeMode = false;
+  }
+});
+document.getElementById('undoBtn').onclick = () => {
+  const last = history.pop();
+  if (!last) return;
+  if (last.type==='node') cySolution.$id(last.id).remove();
+  else if(last.type==='edge') cySolution.edges().filter(e=>e.data('source')===last.source && e.data('target')===last.target).remove();
+};
 
-    cy.on('tap', 'node', function(evt) {
-      if (!addEdgeMode) return;
-      const node = evt.target;
-      if (!lastSelectedNode) {
-        lastSelectedNode = node;
-        node.style('background-color', '#f77');
-      } else {
-        cy.add({
-          group: 'edges',
-          data: { source: lastSelectedNode.id(), target: node.id() }
-        });
-        history.push({ type: 'edge', source: lastSelectedNode.id(), target: node.id() });
-        lastSelectedNode.style('background-color', '#4e79a7');
-        lastSelectedNode = null;
-        addEdgeMode = false;
-      }
-    });
+// --- Save Button ---
+document.getElementById('saveBtn').onclick = async () => {
+  const id = parseInt(document.getElementById('qid').value);
+  const statement = document.getElementById('statement').value.trim();
+  const type = qtype.value;
 
-    document.getElementById('undoBtn').onclick = () => {
-      const last = history.pop();
-      if (!last) return;
-      if (last.type === 'node') cy.$id(last.id).remove();
-      else if (last.type === 'edge') {
-        const e = cy.edges().filter(edge =>
-          edge.data('source') === last.source && edge.data('target') === last.target
-        );
-        e.remove();
-      }
-    };
+  let solution = {};
+  let graph = {};
 
-    // --- Save Button ---
-    document.getElementById('saveBtn').onclick = async () => {
-      const id = parseInt(document.getElementById('qid').value);
-      const statement = document.getElementById('statement').value.trim();
-      const type = qtype.value;
-      const hintTemplates = JSON.parse(document.getElementById('hintTemplates').value);
-
-      let solution = {};
-
-      if (type === 'reconstruction') {
-        solution = { elements: cy.json().elements };
-      } else if (['preorder','postorder','inorder','cycles_cost','cycles_min_cost','longest_cycle','eulerian_path','hamiltonian_path','shortest_path'].includes(type)) {
-        const list = document.getElementById('nodeList').value.split(',').map(s => s.trim()).filter(Boolean);
-        solution = list;
-      } else if (['mst','bridges'].includes(type)) {
-        const edges = document.getElementById('edgeList').value.split(',').map(e => {
-          const [src, tgt] = e.trim().split('-');
-          return { source: src, target: tgt };
-        });
-        solution = edges;
-      }
-
-      const payload = {
-        id,
-        input_type: type,
-        statement,
-        solution,
-        hint_templates: hintTemplates
-      };
-
-      const res = await fetch("/admin/new", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await res.json();
-      alert(data.message || JSON.stringify(data));
-      if (data.success) window.location.href = "/admin";
-    };
-  </script>
-</body>
-</html>
+  if(type==='reconstruction') solution = { elements: cySolution.json().elements };
+  else if(['preorder','postorder','inorder','cycles_cost','cycles_min_cost','longest_cycle','eulerian_path','hamiltonian_path','shortest_path'].includes(type))
+      solution = document.getElementById('nodeList').value.split(',').map(s=>s.trim()).filter(Boolean);
+  else if(['mst','bridges'].includes(type))
+      solution = document.getElementById('edgeList').value.split(',').map(e=>{ const [src,tgt]=e.trim().split('-'); return {source:src,target

@@ -2,36 +2,46 @@
 <html>
 <head>
     <title>Graph Tutor - Start</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-    <h1>Welcome to Graph Tutor!</h1>
-    <p>Select a problem type and difficulty:</p>
+    <div class="container">
+        <h1>Welcome to Graph Tutor!</h1>
+        <p>Select a problem type and difficulty to find matching questions:</p>
 
-    <form id="startForm">
-        <label for="type">Problem Type:</label>
-        <select id="type" name="type">
-            <option value="reconstruction">Reconstruction</option>
-            <option value="preorder">Pre-order</option>
-            <option value="postorder">Post-order</option>
-            <option value="inorder">In-order</option>
-            <option value="mst">MST</option>
-            <option value="cycles_cost">Cycles of Given Cost</option>
-            <option value="cycles_min_cost">Cycles of Min Cost</option>
-            <option value="longest_cycle">Longest Cycle</option>
-            <option value="eulerian_path">Eulerian Path</option>
-            <option value="hamiltonian_path">Hamiltonian Path</option>
-            <option value="shortest_path">Shortest Path</option>
-            <option value="bridges">Bridges</option>
-        </select><br><br>
+        <form id="startForm">
+            <label for="type">Problem Type:</label>
+            <select id="type" name="type">
+                <optgroup label="Tree Problems">
+                    <option value="reconstruction">Tree Reconstruction</option>
+                    <option value="preorder">Pre-order Traversal</option>
+                    <option value="postorder">Post-order Traversal</option>
+                    <option value="inorder">In-order Traversal</option>
+                </optgroup>
+                <optgroup label="Graph Problems">
+                    <option value="mst">Minimum Spanning Tree</option>
+                    <option value="shortest_path">Shortest Path</option>
+                    <option value="bridges">Bridge Finding</option>
+                </optgroup>
+                <optgroup label="Advanced Problems">
+                    <option value="cycles_cost">Cycles of Given Cost</option>
+                    <option value="cycles_min_cost">Cycles of Min Cost</option>
+                    <option value="longest_cycle">Longest Cycle</option>
+                    <option value="eulerian_path">Eulerian Path</option>
+                    <option value="hamiltonian_path">Hamiltonian Path</option>
+                </optgroup>
+            </select>
 
-        <label for="difficulty">Difficulty:</label>
-        <select id="difficulty" name="difficulty">
-            <option value="easy">Easy</option>
-            <option value="hard">Hard</option>
-        </select><br><br>
+            <label for="difficulty">Difficulty Level:</label>
+            <select id="difficulty" name="difficulty">
+                <option value="easy">Easy</option>
+                <option value="hard">Hard</option>
+            </select>
 
-        <button type="submit">Find Questions</button>
-    </form>
+            <button type="submit">Find Questions</button>
+        </form>
+    </div>
 
     <script>
         document.getElementById("startForm").onsubmit = function(e) {

@@ -2,13 +2,17 @@
 <html>
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Graph Tutor - Questions</title>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-  <h1>Questions</h1>
-  <p id="meta"></p>
-  <ul id="questionList"></ul>
-  <p><a href="/">Back</a></p>
+  <div class="container">
+    <h1>Available Questions</h1>
+    <p id="meta"></p>
+    <ul id="questionList"></ul>
+    <a href="/" class="nav-back">Back to Start</a>
+  </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);

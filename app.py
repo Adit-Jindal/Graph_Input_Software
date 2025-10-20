@@ -66,7 +66,6 @@ def admin_dashboard():
 def admin_new_question():
     if request.method == "POST":
         q = request.json
-        # Ensure an ID
         existing = load_questions()
         q["id"] = max([x["id"] for x in existing]+[0]) + 1
         save_question(q)
