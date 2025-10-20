@@ -1,20 +1,34 @@
 [
   {
     "id": 1,
-    "type": "shortest_path",
-    "difficulty": "easy",
-    "statement": "Find the shortest path from A to D.",
+    "input_type": "reconstruction",
+    "statement": "Given inorder and preorder traversals, reconstruct the binary tree. Inorder: [4, 2, 5, 1, 6, 3] Preorder: [1, 2, 4, 5, 3, 6]",
     "solution": {
-      "elements": [
-        {"data": {"id": "A"}}, {"data": {"id": "B"}}, {"data": {"id": "D"}},
-        {"data": {"source": "A", "target": "B"}},
-        {"data": {"source": "B", "target": "D"}}
-      ]
+        "elements": {
+            "nodes": [
+                { "data": { "id": "1" } },
+                { "data": { "id": "2" } },
+                { "data": { "id": "3" } },
+                { "data": { "id": "4" } },
+                { "data": { "id": "5" } },
+                { "data": { "id": "6" } }
+            ],
+            "edges": [
+                { "data": { "source": "1", "target": "2", "position": "left" } },
+                { "data": { "source": "1", "target": "3", "position": "right" } },
+                { "data": { "source": "2", "target": "4", "position": "left" } },
+                { "data": { "source": "2", "target": "5", "position": "right" } },
+                { "data": { "source": "3", "target": "6", "position": "left" } }
+            ]
+        }
     },
-    "hints": {
-      "hard": "Try connecting A and D directly.",
-      "medium": "Think of nodes that connect A to D.",
-      "easy": "The path goes through B."
+    "hint_templates": {
+        "reconst_missing_nodes": { "text": "Your tree is missing {0} nodes.", "difficulty": "easy" },
+        "reconst_cycle_exists": { "text": "Your structure has a cycle.", "difficulty": "medium" },
+        "reconst_incorrect_root": { "text": "Root node is incorrect — it should be {0}.", "difficulty": "easy" },
+        "reconst_parent_child_pairs": { "text": "{0} vertices do not have correct parents.", "difficulty": "medium" },
+        "reconst_child_nodes_order": { "text": "Order of child nodes differs for {0} nodes.", "difficulty": "hard" }
     }
   }
+
 ]

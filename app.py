@@ -27,11 +27,42 @@ def get_questions():
 
 @app.route("/api/submit_answer", methods=["POST"])
 def submit_answer():
-    data = request.get_json()
-    user_graph = parse_input(data["answer"], data["input_type"])
-    correct_graph = parse_input(data["solution"], data["input_type"])
-    result = compare_graphs(user_graph, correct_graph)
+    data = request.json
+    # print("Received submission JSON:", data)
+    input_type = data.get("input_type")
+    # print("Raw input_type received:", repr(input_type))
+    question_id = data.get("question_id", 1)
+    difficulty = data.get("difficulty", "medium")
+
+    question = get_question_by_id(question_id)
+    solution = question["solution"]
+
+    if input_type == "reconstruction":
+        from logic.process_reconstruction import process_reconstruction_submission
+        result = process_reconstruction_submission(
+            user_json=data["answer"],
+            solution_json=question.get("solution", {}),
+            hint_templates=question.get("hint_templates", {}),
+            difficulty=difficulty
+        )
+
+    elif input_type == "cytoscape":
+        from logic.graph_compare import process_graph_submission
+        result = process_graph_submission(data["answer"], solution, question["hints"], difficulty)
+
+    elif input_type == "list":
+        from logic.list_compare import process_list_submission
+        result = process_list_submission(data["answer"], solution, question["hints"], difficulty)
+
+    elif input_type == "number":
+        from logic.numeric_compare import process_number_submission
+        result = process_number_submission(data["answer"], solution, question["hints"], difficulty)
+
+    else:
+        result = {"error": f"Unsupported input type: {input_type}"}
+
     return jsonify(result)
+
 
 if __name__ == "__main__":
     app.run(debug=True)

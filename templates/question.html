@@ -6,6 +6,7 @@
   <style>
     #cy { width: 600px; height: 400px; border:1px solid #ccc; display:block; margin-bottom:10px; }
     button { margin: 5px; }
+    .selected { border: 2px solid red; }
   </style>
 </head>
 <body>
@@ -16,73 +17,129 @@
   <button id="addNodeBtn">Add Node</button>
   <button id="addEdgeBtn">Add Edge</button>
   <button id="submitBtn">Submit Answer</button>
+  <button id="undoBtn">Undo Last</button>
+  <button id="clearBtn">Clear Graph</button>
 
-  <script>
-    // Initialize Cytoscape with an empty graph for user input
-    const cy = cytoscape({
-      container: document.getElementById('cy'),
-      elements: [],
-      style: [
-        { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#66b' } },
-        { selector: 'edge', style: { 'width': 2, 'line-color': '#ccc' } }
-      ],
-      layout: { name: 'grid' }
+<script>
+  const inputType = "{{ question["input_type"] }}";
+  const questionId = {{ question["id"] }};
+
+  const cy = cytoscape({
+    container: document.getElementById('cy'),
+    elements: [],
+    style: [
+      { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#66b', 'text-valign': 'center', 'color': '#fff' } },
+      { selector: 'edge', style: { 
+          'width': 2, 
+          'line-color': '#888', 
+          'target-arrow-shape': 'triangle',
+          'curve-style': 'bezier',
+          'label': 'data(position)',
+          'font-size': 10,
+          'text-background-opacity': 1,
+          'text-background-color': '#fff'
+        } 
+      }
+    ],
+    layout: { name: 'breadthfirst', directed: true }
+  });
+
+  // History stack for undo
+  const historyStack = [];
+
+  // Add Node button
+  document.getElementById("addNodeBtn").onclick = () => {
+    let nodeId = prompt("Enter node name:");
+    if (!nodeId) return;
+    nodeId = nodeId.trim();
+    if (!nodeId) return;
+
+    if (cy.getElementById(nodeId).length > 0) {
+      alert("Node with this ID already exists.");
+      return;
+    }
+
+    // Place node near center
+    const bbox = cy.container().getBoundingClientRect();
+    const x = bbox.width / 2 + (Math.random() - 0.5) * 50;
+    const y = bbox.height / 2 + (Math.random() - 0.5) * 50;
+
+    const node = cy.add({ data: { id: nodeId }, position: { x, y } });
+    historyStack.push({ action: 'addNode', element: node });
+  };
+
+  // Add Edge button
+  let edgeStart = null;
+  document.getElementById("addEdgeBtn").onclick = () => {
+    alert("Click first node for edge start, then second node for edge end.");
+    cy.once('tap', 'node', evt => {
+      edgeStart = evt.target.id();
+      cy.once('tap', 'node', evt2 => {
+        const edgeEnd = evt2.target.id();
+        if (edgeStart === edgeEnd) {
+          alert("Cannot create self-loop edge.");
+          return;
+        }
+        if (cy.edges().some(edge => edge.data('source') === edgeStart && edge.data('target') === edgeEnd)) {
+          alert("Edge already exists.");
+          return;
+        }
+
+        let position = null;
+        if (inputType === "reconstruction") {
+          position = prompt("Is this a left or right child? (leave blank if not applicable)", "left");
+          if (position && !["left", "right"].includes(position.toLowerCase())) {
+            alert("Invalid input. Use 'left', 'right', or leave blank.");
+            position = null;
+          } else if (position) {
+            position = position.toLowerCase();
+          }
+        }
+
+        const edge = cy.add({ data: { source: edgeStart, target: edgeEnd, position } });
+        historyStack.push({ action: 'addEdge', element: edge });
+        edgeStart = null;
+      });
+    });
+  };
+
+  // Undo button
+  document.getElementById("undoBtn").onclick = () => {
+    if (historyStack.length === 0) {
+      alert("Nothing to undo.");
+      return;
+    }
+    const lastAction = historyStack.pop();
+    lastAction.element.remove();
+  };
+
+  // Clear button
+  document.getElementById("clearBtn").onclick = () => {
+    if (confirm("Erase all nodes and edges?")) {
+      cy.elements().remove();
+      historyStack.length = 0;
+    }
+  };
+
+  // Submit button
+  document.getElementById("submitBtn").onclick = async () => {
+    const answer = cy.json();
+    answer.elements.edges.forEach(e => {
+      if (!("position" in e.data)) e.data.position = null;
     });
 
-    // Add Node button
-    document.getElementById("addNodeBtn").onclick = () => {
-      let nodeId = prompt("Enter node name:");
-      if (!nodeId) return;
-      nodeId = nodeId.trim();
-      if (!nodeId) return;
-      // Prevent duplicate node IDs
-      if (cy.getElementById(nodeId).length > 0) {
-        alert("Node with this ID already exists.");
-        return;
-      }
-      cy.add({ data: { id: nodeId } });
-      cy.layout({ name: 'grid' }).run();
-    };
+    const res = await fetch("/api/submit_answer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        input_type: inputType,
+        question_id: questionId,
+        answer,
+        difficulty: "medium"
+      })
+    });
 
-    // Add Edge button
-    let edgeStart = null;
-    document.getElementById("addEdgeBtn").onclick = () => {
-      alert("Click first node for edge start, then second node for edge end.");
-      cy.once('tap', 'node', evt => {
-        edgeStart = evt.target.id();
-        cy.once('tap', 'node', evt2 => {
-          const edgeEnd = evt2.target.id();
-          if (edgeStart === edgeEnd) {
-            alert("Cannot create self-loop edge.");
-            return;
-          }
-          // Prevent duplicate edges
-          if (cy.edges().some(edge => edge.data('source') === edgeStart && edge.data('target') === edgeEnd)) {
-            alert("Edge already exists.");
-            return;
-          }
-          cy.add({ data: { source: edgeStart, target: edgeEnd } });
-          cy.layout({ name: 'grid' }).run();
-          edgeStart = null;
-        });
-      });
-    };
-
-    // Submit button
-    document.getElementById("submitBtn").onclick = async () => {
-      const answer = cy.json();
-      const res = await fetch("/api/submit_answer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          input_type: "cytoscape",
-          answer,
-          solution: {{ question["solution"]|tojson }}
-        })
-      });
-      const data = await res.json();
-      alert(JSON.stringify(data, null, 2));
-    };
-  </script>
-</body>
-</html>
+    const data = await res.json();
+    alert(JSON.stringify(data, null, 2));
+  };
+</script>
