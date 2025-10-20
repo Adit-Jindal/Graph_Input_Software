@@ -20,6 +20,12 @@ def question_page(qid):
         return "Question not found", 404
     return render_template("question.html", question=question)
 
+
+@app.route("/questions")
+def questions_list():
+    # Page renders a client-side filtered list based on query params
+    return render_template("questions_list.html")
+
 @app.route("/api/questions")
 def get_questions():
     data = load_questions()
@@ -32,7 +38,7 @@ def submit_answer():
     input_type = data.get("input_type")
     # print("Raw input_type received:", repr(input_type))
     question_id = data.get("question_id", 1)
-    difficulty = data.get("difficulty", "medium")
+    difficulty = data.get("difficulty", "hard")
 
     question = get_question_by_id(question_id)
     solution = question["solution"]

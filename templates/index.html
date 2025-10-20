@@ -10,21 +10,18 @@
     <form id="startForm">
         <label for="type">Problem Type:</label>
         <select id="type" name="type">
+            <option value="reconstruction">Reconstruction</option>
             <option value="shortest_path">Shortest Path</option>
         </select><br><br>
 
         <label for="difficulty">Difficulty:</label>
         <select id="difficulty" name="difficulty">
             <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
             <option value="hard">Hard</option>
         </select><br><br>
 
-        <button type="submit">Start</button>
+        <button type="submit">Find Questions</button>
     </form>
-
-    <h2>Available Questions</h2>
-    <ul id="questionList"></ul>
 
     <script>
         fetch("/api/questions")
@@ -42,8 +39,11 @@
             });
         document.getElementById("startForm").onsubmit = function(e) {
             e.preventDefault();
-            // For now, we only have one question ID
-            window.location.href = "/question/1";
+            const type = document.getElementById('type').value;
+            const difficulty = document.getElementById('difficulty').value;
+            // Redirect to a page that will list matching questions
+            const params = new URLSearchParams({ type, difficulty });
+            window.location.href = "/questions?" + params.toString();
         };
     </script>
 </body>

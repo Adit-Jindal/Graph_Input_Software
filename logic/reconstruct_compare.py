@@ -58,7 +58,7 @@ def parent_child_pairs(G_tree, Gs_tree):
         if parent_label != gs_parent_label:
             incorrect_pairs += 1
 
-    return incorrect_pairs == 0, "" if incorrect_pairs==0 else "reconst_parent_child_pairs", incorrect_pairs
+    return incorrect_pairs == 0, "" if incorrect_pairs==0 else "reconst_parent_child_pairs", [incorrect_pairs]
 
 
 
@@ -80,31 +80,25 @@ def child_swap(G_tree, Gs_tree):
 def diff_reconstr(input_json, solution_json):
     """
     Perform graph reconstruction comparison.
-    Early-stop for structural errors (not a tree),
-    otherwise collect all valid logical differences.
+    Runs sequential checks and stops at first failure,
+    but returns results for all tests run until that point.
     """
     G = read_and_convert_to_nx(input_json)
     Gs = read_and_convert_to_nx(solution_json)
-    print("User nodes:", G.nodes())
-    print("User edges:", G.edges(data=True))
-    print("Solution nodes:", Gs.nodes())
-    print("Solution edges:", Gs.edges(data=True))
 
-    results = []
+    results = {}
 
     # --- 1️⃣ Node existence ---
     verdict, hint_key, params = nodes_check(set(G.nodes()), set(Gs.nodes()))
-    print("Nodes Check:", "✅ Passed" if verdict else f"❌ Failed - {hint_key}", params)
+    results["reconst_missing_nodes"] = (verdict, params)
     if not verdict:
-        results.append((hint_key, params))
-        return results  # Can't continue meaningfully
+        return results
 
     # --- 2️⃣ Structure validity ---
     verdict, hint_key, params = edges_check(G)
-    print("Structure Check:", "✅ Passed" if verdict else f"❌ Failed - {hint_key}", params)
+    results["reconst_cycle_exists"] = (verdict, params)
     if not verdict:
-        results.append((hint_key, params))
-        return results  # Not a valid tree, stop further analysis
+        return results
 
     # --- Convert to treelib structures ---
     G_tree = nx_to_tr(G)
@@ -112,21 +106,18 @@ def diff_reconstr(input_json, solution_json):
 
     # --- 3️⃣ Root check ---
     verdict, hint_key, params = root_check(G_tree, Gs_tree)
-    print("Root Check:", "✅ Passed" if verdict else f"❌ Failed - {hint_key}", params)
+    results["reconst_incorrect_root"] = (verdict, params)
     if not verdict:
-        results.append((hint_key, params))
-        # root mismatch: we can still check other relationships
+        return results
 
     # --- 4️⃣ Parent-child pairs ---
     verdict, hint_key, params = parent_child_pairs(G_tree, Gs_tree)
-    print("Parent-Child Pairs Check:", "✅ Passed" if verdict else f"❌ Failed - {hint_key}", params)
+    results["reconst_parent_child_pairs"] = (verdict, params)
     if not verdict:
-        results.append((hint_key, params))
+        return results
 
     # --- 5️⃣ Child order check ---
     verdict, hint_key, params = child_swap(G_tree, Gs_tree)
-    print("Child Order Check:", "✅ Passed" if verdict else f"❌ Failed - {hint_key}", params)
-    if not verdict:
-        results.append((hint_key, params))
+    results["reconst_child_nodes_order"] = (verdict, params)
 
     return results

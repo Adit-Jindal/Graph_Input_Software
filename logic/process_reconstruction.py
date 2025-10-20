@@ -1,39 +1,65 @@
 from logic.reconstruct_compare import diff_reconstr
 
 def process_reconstruction_submission(user_json, solution_json, hint_templates, difficulty):
-    differences = diff_reconstr(user_json, solution_json)
+    results = diff_reconstr(user_json, solution_json)
 
-    # If no differences -> perfect
-    if not differences:
+    # --- If all checks passed ---
+    if all(v[0] for v in results.values()):
         return {
             "correct": True,
             "differences": [],
             "hints": ["Perfect! Your reconstruction is correct."]
         }
 
-    order = ["hard", "medium", "easy"]
-    allowed_difficulties = order[order.index(difficulty):]
-    # → e.g. if difficulty="medium", show easy + medium hints
+    # --- Define check order ---
+    check_order = [
+        "reconst_missing_nodes",
+        "reconst_cycle_exists",
+        "reconst_incorrect_root",
+        "reconst_parent_child_pairs",
+        "reconst_child_nodes_order"
+    ]
 
     hint_texts = []
     filtered_differences = []
+    failed_key = None
 
-    for key, params in differences:
+    # --- Build hint list in order ---
+    for key in check_order:
+        if key not in results:
+            continue
+
+        verdict, params = results[key]
         template_data = hint_templates.get(key)
         if not template_data:
             continue
 
-        level = template_data["difficulty"]
-        if level not in allowed_difficulties:
-            continue  # Skip hints harder than selected difficulty
+        # Determine text template version
+        if verdict:  # Passed
+            text_template = template_data.get("correct")
+        else:  # Failed
+            text_template = template_data.get("wrong")
+            failed_key = key
 
-        text_template = template_data["text"]
+        # Format hint text
         try:
-            hint_texts.append(text_template.format(*params))
+            text = text_template.format(*params)
         except Exception:
-            hint_texts.append(text_template)
+            text = text_template
 
-        filtered_differences.append({"label": key, "params": params, "difficulty": level})
+        hint_texts.append(text)
+        filtered_differences.append({"label": key, "params": params, "passed": verdict})
+
+        if not verdict:
+            break  # Stop after first failure
+
+    # --- Difficulty filtering ---
+    if difficulty == "easy":
+        # Show only the last (failed) hint
+        hint_texts = [hint_texts[-1]] if hint_texts else []
+    elif difficulty == "hard":
+        # Show all collected hints (passed + failed)
+        pass  # nothing to trim
 
     return {
         "correct": False,

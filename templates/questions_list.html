@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Graph Tutor - Questions</title>
+</head>
+<body>
+  <h1>Questions</h1>
+  <p id="meta"></p>
+  <ul id="questionList"></ul>
+  <p><a href="/">Back</a></p>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type') || '';
+    const difficulty = params.get('difficulty') || '';
+
+    document.getElementById('meta').textContent = `Type: ${type} | Difficulty: ${difficulty}`;
+
+    fetch('/api/questions')
+      .then(res => res.json())
+      .then(data => {
+        const list = document.getElementById('questionList');
+        const filtered = data.filter(q => {
+          return (!type || q.input_type === type) && (!difficulty || q.difficulty === difficulty || q.difficulty === undefined);
+        });
+
+        if (filtered.length === 0) {
+          list.innerHTML = '<li>No questions found for selection.</li>';
+          return;
+        }
+
+        filtered.forEach(q => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `/question/${q.id}`;
+          a.textContent = `${q.statement} (${q.input_type} / ${q.difficulty || 'n/a'})`;
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+      });
+  </script>
+</body>
+</html>
