@@ -5,6 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/static/css/style.css">
   <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+  <style>
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      width: 300px;
+      padding: 20px;
+      border-radius: 8px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .modal input[type="text"], .modal select, #userAnswer {
+      width: 100%;
+      padding: 8px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .modal-buttons button {
+      padding: 8px 16px;
+    }
+    .success { background-color: #4CAF50; color:white; border:none; border-radius:4px; cursor:pointer; }
+    .danger { background-color: #f44336; color:white; border:none; border-radius:4px; cursor:pointer; }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -29,113 +71,177 @@
       <button id="submitBtn" class="success">Submit Answer</button>
     </div>
 
-    <div id="feedback" class="feedback" style="display:none;"></div>
-    
     <a href="/questions" class="nav-back">Back to Questions</a>
   </div>
 
+  <!-- Add Node Modal -->
+  <div id="addNodeModal" class="modal">
+    <div class="modal-content">
+      <h3>Add Node</h3>
+      <label for="nodeId">Node Name:</label>
+      <input type="text" id="nodeId" placeholder="Enter node name">
+      <div class="modal-buttons">
+        <button onclick="closeAddNodeModal()" class="danger">Cancel</button>
+        <button onclick="confirmAddNode()" class="success">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Edge Modal -->
+  <div id="addEdgeModal" class="modal">
+    <div class="modal-content">
+      <h3>Add Edge</h3>
+      <p>Click the first node to start the edge.</p>
+      <div class="modal-buttons">
+        <button onclick="closeAddEdgeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edge Position Modal -->
+  <div id="edgePositionModal" class="modal">
+    <div class="modal-content">
+      <h3>Edge Position</h3>
+      <label for="edgePosition">Select position:</label>
+      <select id="edgePosition">
+        <option value="left">Left Child</option>
+        <option value="right">Right Child</option>
+      </select>
+      <div class="modal-buttons">
+        <button onclick="closeEdgePositionModal()" class="danger">Cancel</button>
+        <button onclick="confirmAddEdge()" class="success">Add Edge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hint Modal -->
+  <div id="hintModal" class="modal">
+    <div class="modal-content">
+      <h3>Hints</h3>
+      <div id="hintText"></div>
+      <div class="modal-buttons">
+        <button onclick="closeHintModal()" class="danger" id="closeHintBtn">Close</button>
+        <button onclick="nextHint()" class="success" id="nextHintBtn">Next Hint</button>
+      </div>
+    </div>
+  </div>
+
 <script>
-  const inputType = "{{ question['input_type'] }}";
-  const questionId = {{ question['id'] }};
-  const initialGraph = {{ question.get('graph', {'elements': {'nodes': [], 'edges': []}}) | tojson }};
+const inputType = "{{ question['input_type'] }}";
+const questionId = {{ question['id'] }};
+const initialGraph = {{ question.get('graph', {'elements': []}) | tojson }};
 
-  const cy = cytoscape({
-    container: document.getElementById('cy'),
-    elements: inputType === 'reconstruction' ? [] : initialGraph.elements,
-    style: [
-      { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#66b', 'text-valign': 'center', 'color': '#fff' } },
-      { selector: 'edge', style: { 
-          'width': 2, 
-          'line-color': '#888', 
-          'target-arrow-shape': 'triangle',
-          'curve-style': 'bezier',
-          'label': 'data(position)',
-          'font-size': 10,
-          'text-background-opacity': 1,
-          'text-background-color': '#fff'
-        } 
+const cy = cytoscape({
+  container: document.getElementById('cy'),
+  elements: inputType === 'reconstruction' ? [] : initialGraph.elements,
+  style: [
+    { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#66b', 'text-valign': 'center', 'color': '#fff' } },
+    { selector: 'edge', style: { 
+        'width': 2, 
+        'line-color': '#888', 
+        'target-arrow-shape': 'triangle',
+        'curve-style': 'bezier',
+        'label': 'data(position)',
+        'font-size': 10,
+        'text-background-opacity': 1,
+        'text-background-color': '#fff'
+      } 
+    }
+  ],
+  layout: { name: 'breadthfirst', directed: true }
+});
+
+// Show answer box for non-reconstruction
+if(inputType !== 'reconstruction'){
+    document.getElementById('answerBoxContainer').style.display = 'block';
+    document.getElementById('addNodeBtn').style.display = 'none';
+    document.getElementById('addEdgeBtn').style.display = 'none';
+    document.getElementById('undoBtn').style.display = 'none';
+    document.getElementById('clearBtn').style.display = 'none';
+}
+
+// --- Reconstruction interaction ---
+const historyStack = [];
+let edgeStart = null;
+let tempEdgeEnd = null;
+
+document.getElementById("addNodeBtn").onclick = ()=>{ showModal('addNodeModal'); };
+document.getElementById("addEdgeBtn").onclick = ()=>{
+  showModal('addEdgeModal');
+  cy.once('tap','node', evt=>{
+    edgeStart = evt.target.id();
+    hideModal('addEdgeModal');
+    cy.once('tap','node', evt2=>{
+      const edgeEnd = evt2.target.id();
+      if(edgeStart===edgeEnd){ alert("Self-loop not allowed"); return; }
+      if(cy.edges().some(e=>e.data('source')===edgeStart && e.data('target')===edgeEnd)){
+        alert("Edge exists"); return;
       }
-    ],
-    layout: { name: 'breadthfirst', directed: true }
+      tempEdgeEnd = edgeEnd;
+      showEdgePositionModal();
+    });
   });
+};
+document.getElementById("undoBtn").onclick = ()=>{ if(historyStack.length>0) historyStack.pop().element.remove(); };
+document.getElementById("clearBtn").onclick = ()=>{ if(confirm("Erase all?")){ cy.elements().remove(); historyStack.length=0; } };
 
-  // Show answer box for non-reconstruction types
-  if(inputType !== 'reconstruction'){
-      document.getElementById('answerBoxContainer').style.display = 'block';
-      document.getElementById('addNodeBtn').style.display = 'none';
-      document.getElementById('addEdgeBtn').style.display = 'none';
-      document.getElementById('undoBtn').style.display = 'none';
-      document.getElementById('clearBtn').style.display = 'none';
+// --- Modals ---
+function showModal(id){ document.getElementById(id).style.display='block'; }
+function hideModal(id){ document.getElementById(id).style.display='none'; }
+function closeAddNodeModal(){ hideModal('addNodeModal'); document.getElementById('nodeId').value=''; }
+function confirmAddNode(){
+  const id=document.getElementById('nodeId').value.trim();
+  if(!id) return;
+  if(cy.getElementById(id).length>0){ alert("Node exists"); return; }
+  const bbox=cy.container().getBoundingClientRect();
+  const x=bbox.width/2+(Math.random()-0.5)*50;
+  const y=bbox.height/2+(Math.random()-0.5)*50;
+  const node = cy.add({ data:{id}, position:{x,y} });
+  historyStack.push({action:'addNode', element:node});
+  closeAddNodeModal();
+}
+function closeAddEdgeModal(){ hideModal('addEdgeModal'); edgeStart=null; }
+function showEdgePositionModal(){ hideModal('addEdgeModal'); showModal('edgePositionModal'); }
+function closeEdgePositionModal(){ hideModal('edgePositionModal'); edgeStart=null; tempEdgeEnd=null; }
+function confirmAddEdge(){
+  const position=document.getElementById('edgePosition').value;
+  const edge=cy.add({ data:{source:edgeStart, target:tempEdgeEnd, position} });
+  historyStack.push({action:'addEdge', element:edge});
+  closeEdgePositionModal(); edgeStart=null; tempEdgeEnd=null;
+}
+
+// --- Hint logic ---
+let hints=[], hintIndex=0;
+function showHintModal(h){ hints=h; hintIndex=0; document.getElementById('hintText').textContent=hints[0]||"No hints."; 
+document.getElementById('hintModal').style.display='block'; document.getElementById('nextHintBtn').style.display=hints.length>1?'inline-block':'none';}
+function nextHint(){ hintIndex++; if(hintIndex<hints.length){ document.getElementById('hintText').textContent=hints[hintIndex];
+if(hintIndex===hints.length-1) document.getElementById('nextHintBtn').style.display='none';}}
+function closeHintModal(){ document.getElementById('hintModal').style.display='none';}
+
+// --- Submit ---
+document.getElementById('submitBtn').onclick = async ()=>{
+  let answer;
+  if(inputType==='reconstruction'){
+    answer = { elements: cy.json().elements };
+  } else {
+    answer = document.getElementById('userAnswer').value.split(',').map(s=>s.trim()).filter(Boolean);
   }
 
-  // Reconstruction buttons
-  const historyStack = [];
-  let edgeStart = null;
+  const res = await fetch('/api/submit_answer',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({input_type:inputType, question_id:questionId, answer, difficulty:'hard'})
+  });
+  const data = await res.json();
 
-  document.getElementById("addNodeBtn").onclick = () => {
-    const id = prompt("Enter node name:");
-    if(!id) return;
-    if(cy.getElementById(id).length>0){ alert("Node exists"); return; }
-    const bbox = cy.container().getBoundingClientRect();
-    const x = bbox.width/2 + (Math.random()-0.5)*50;
-    const y = bbox.height/2 + (Math.random()-0.5)*50;
-    const node = cy.add({ data:{id}, position:{x,y} });
-    historyStack.push({action:'addNode', element:node});
-  };
-
-  document.getElementById("addEdgeBtn").onclick = () => {
-    alert("Click first node, then second node for edge.");
-    cy.once('tap','node', evt=>{
-        edgeStart = evt.target.id();
-        cy.once('tap','node', evt2=>{
-            const edgeEnd = evt2.target.id();
-            if(edgeStart===edgeEnd){ alert("Self-loop not allowed"); return; }
-            if(cy.edges().some(e=>e.data('source')===edgeStart && e.data('target')===edgeEnd)){ alert("Edge exists"); return; }
-            let position=null;
-            if(inputType==="reconstruction"){
-                position=prompt("Left or right child?","left");
-                if(position && !["left","right"].includes(position.toLowerCase())) position=null;
-                else if(position) position=position.toLowerCase();
-            }
-            const edge = cy.add({data:{source:edgeStart,target:edgeEnd,position}});
-            historyStack.push({action:'addEdge',element:edge});
-            edgeStart=null;
-        });
-    });
-  };
-
-  document.getElementById("undoBtn").onclick = ()=>{
-    if(historyStack.length===0){ alert("Nothing to undo"); return; }
-    const last = historyStack.pop();
-    last.element.remove();
-  };
-  document.getElementById("clearBtn").onclick = ()=>{
-    if(confirm("Erase all?")){ cy.elements().remove(); historyStack.length=0; }
-  };
-
-  // Submit button
-  document.getElementById("submitBtn").onclick = async () => {
-    let answer;
-    if(inputType==="reconstruction"){
-        answer = { elements: cy.json().elements };
-        answer.elements.edges.forEach(e=>{ if(!("position" in e.data)) e.data.position=null; });
-    } else {
-        answer = document.getElementById('userAnswer').value.trim();
-    }
-
-    const res = await fetch("/api/submit_answer", {
-        method: "POST",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({
-            input_type: inputType,
-            question_id: questionId,
-            answer,
-            difficulty: "hard"
-        })
-    });
-    const data = await res.json();
-    alert(JSON.stringify(data,null,2));
-  };
+  if(data.correct===true){
+    showHintModal(['✅ CORRECT!']);
+  } else if(data.correct===false){
+    showHintModal(data.hints || ['No hints available.']);
+  } else {
+    showHintModal([data.message || JSON.stringify(data,null,2)]);
+  }
+};
 </script>
 </body>
 </html>
