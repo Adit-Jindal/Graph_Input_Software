@@ -10,6 +10,12 @@
   <div class="container">
     <h1>Available Questions</h1>
     <p id="meta"></p>
+    <button id="typeInfoBtn" class="btn" style="margin-bottom:8px;">Type Info</button>
+    <div id="typeInfoBox" style="display:none;border:1px solid #ccc;padding:12px;margin-bottom:12px;background:#f9f9f9;">
+      <strong id="typeInfoTitle"></strong>
+      <p id="typeInfoDesc" style="margin-top:8px;margin-bottom:0;"></p>
+      <div style="text-align:right;margin-top:8px;"><button id="closeTypeInfo" class="btn">Close</button></div>
+    </div>
     <ul id="questionList"></ul>
     <a href="/" class="nav-back">Back to Start</a>
   </div>
@@ -20,6 +26,39 @@
     const difficulty = params.get('difficulty') || '';
 
     document.getElementById('meta').textContent = `Type: ${type} | Difficulty: ${difficulty}`;
+
+    // Definitions for known question types
+    const TYPE_DEFS = {
+      'hamiltonian_path': 'A Hamiltonian path visits each vertex exactly once (not necessarily returning to the start).',
+      'shortest_path': 'A shortest path is a path between two vertices with the minimal possible total weight (or fewest edges in an unweighted graph).',
+      'longest_cycle': 'A longest cycle is a simple cycle that is as long as possible in the graph (often computationally hard to find).',
+      'shortest_cycle': 'A shortest cycle (girth) is the simple cycle with the fewest edges in the graph.',
+      'given_cycle': 'A given cycle asks the solver to produce or verify a particular cycle in the graph.',
+      'eulerian': 'An Eulerian trail or circuit traverses each edge exactly once. An Eulerian circuit starts and ends at the same vertex.',
+      'inorder': 'Inorder traversal (binary trees) visits the left subtree, then the current node, then the right subtree.',
+      'preorder': 'Preorder traversal visits the current node before its child subtrees.',
+      'postorder': 'Postorder traversal visits the child subtrees before the current node.',
+      'reconstruction': 'Reconstruction questions ask you to rebuild a tree or structure from traversals or partial information.',
+      'bridges': 'Bridge finding questions require identifying edges which, if removed, would increase the number of connected components in the graph.',
+      'mst': 'Minimum Spanning Tree (MST) questions ask you to find a subset of edges that connects all vertices with the minimal total edge weight.'
+    };
+
+    // Type info UI bindings
+    const typeInfoBtn = document.getElementById('typeInfoBtn');
+    const typeInfoBox = document.getElementById('typeInfoBox');
+    const typeInfoTitle = document.getElementById('typeInfoTitle');
+    const typeInfoDesc = document.getElementById('typeInfoDesc');
+    const closeTypeInfo = document.getElementById('closeTypeInfo');
+
+    function showTypeInfo() {
+      const key = type || '';
+      typeInfoTitle.textContent = key ? key.replace(/_/g, ' ').toUpperCase() : 'TYPE INFORMATION';
+      typeInfoDesc.textContent = TYPE_DEFS[key] || 'No definition available for this type.';
+      typeInfoBox.style.display = 'block';
+    }
+
+    typeInfoBtn.addEventListener('click', showTypeInfo);
+    closeTypeInfo.addEventListener('click', () => { typeInfoBox.style.display = 'none'; });
 
     fetch('/api/questions')
       .then(res => res.json())
