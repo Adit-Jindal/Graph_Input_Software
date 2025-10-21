@@ -3,6 +3,17 @@
     "input_type": "hamiltonian_path",
     "statement": "Give a valid Hamiltonian path for the following graph.",
     "graph": {
+        "style": [
+            {
+                "selector": "edge",
+                "style": {
+                    "curve-style": "bezier",
+                    "target-arrow-shape": "none",
+                    "line-color": "#ccc",
+                    "width": 2
+                }
+            }
+        ],
         "elements": {
             "nodes": [
                 {

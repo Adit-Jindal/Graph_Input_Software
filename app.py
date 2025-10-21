@@ -47,19 +47,84 @@ def submit_answer():
     elif input_type == "hamiltonian_path":
         from logic.process_hamiltonian import process_hamiltonian_submission, HINT_TEMPLATES
         result = process_hamiltonian_submission(
-            user_json = data["answer"],
-            question_json = question,              # question contains graph
-            hint_templates = HINT_TEMPLATES,
-            difficulty = difficulty
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "shortest_path":
+        from logic.process_shortest_path import process_shortest_path_submission, HINT_TEMPLATES
+        result = process_shortest_path_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "longest_cycle":
+        from logic.process_longest_cycle import process_longest_cycle_submission, HINT_TEMPLATES
+        result = process_longest_cycle_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "shortest_cycle":
+        from logic.process_shortest_cycle import process_shortest_cycle_submission, HINT_TEMPLATES
+        result = process_shortest_cycle_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "given_cycle":
+        from logic.process_given_cycle import process_given_cycle_submission, HINT_TEMPLATES
+        result = process_given_cycle_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "eulerian":
+        from logic.process_eulerian import process_eulerian_submission, HINT_TEMPLATES
+        result = process_eulerian_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "inorder":
+        from logic.process_inorder import process_inorder_submission, HINT_TEMPLATES
+        result = process_inorder_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "preorder":
+        from logic.process_preorder import process_preorder_submission, HINT_TEMPLATES
+        result = process_preorder_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
+    elif input_type == "postorder":
+        from logic.process_postorder import process_postorder_submission, HINT_TEMPLATES
+        result = process_postorder_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
         )
     else:
-        # For non-reconstruction, accept list or string input
+        # For unimplemented input types, echo back the received answer and solution
         result = {
             "correct": None,
             "user_answer": data["answer"],
             "solution": solution,
-            "message": "Answer received. Processing logic not yet implemented."
+            "message": "Answer received. Processing logic not yet implemented for this type."
         }
+    
 
     return jsonify(result)
 
