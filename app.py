@@ -44,6 +44,14 @@ def submit_answer():
             hint_templates=HINT_TEMPLATES,
             difficulty=difficulty
         )
+    elif input_type == "hamiltonian_path":
+        from logic.process_hamiltonian import process_hamiltonian_submission, HINT_TEMPLATES
+        result = process_hamiltonian_submission(
+            user_json = data["answer"],
+            question_json = question,              # question contains graph
+            hint_templates = HINT_TEMPLATES,
+            difficulty = difficulty
+        )
     else:
         # For non-reconstruction, accept list or string input
         result = {

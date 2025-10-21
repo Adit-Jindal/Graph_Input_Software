@@ -2,7 +2,7 @@
   {
     "id": 1,
     "input_type": "reconstruction",
-    "statement": "Given inorder and preorder traversals, reconstruct the binary tree. Inorder: [4, 2, 5, 1, 6, 3] Preorder: [1, 2, 4, 5, 3, 6]",
+    "statement": "Given inorder and preorder traversals, reconstruct the binary tree. \nInorder: [4, 2, 5, 1, 6, 3] \nPreorder: [1, 2, 4, 5, 3, 6]",
     "solution": {
         "elements": {
             "nodes": [
@@ -21,28 +21,5 @@
                 { "data": { "source": "3", "target": "6", "position": "left" } }
             ]
         }
-    },
-    "hint_templates": {
-        "reconst_missing_nodes": {
-            "wrong": "Your tree is missing {0} nodes.",
-            "correct": "Your tree has the correct number of nodes."
-        },
-        "reconst_cycle_exists": {
-            "wrong": "Your structure has a cycle.",
-            "correct": "Your structure has no cycles."
-        },
-        "reconst_incorrect_root": {
-            "wrong": "Root node is incorrect — it should be {0}.",
-            "correct": "Root node is correct."
-        },
-        "reconst_parent_child_pairs": {
-            "wrong": "{0} vertices do not have correct parents.",
-            "correct": "All parent-child relationships are correct."
-        },
-        "reconst_child_nodes_order": {
-            "wrong": "Order of child nodes differs for {0} nodes.",
-            "correct": "Child node order matches perfectly."
-        }
     }
-  }
-
+}
