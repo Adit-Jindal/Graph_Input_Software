@@ -116,6 +116,14 @@ def submit_answer():
             hint_templates=HINT_TEMPLATES,
             difficulty=difficulty
         )
+    elif input_type == "bridges":
+        from logic.process_bridges import process_bridges_submission, HINT_TEMPLATES
+        result = process_bridges_submission(
+            user_json=data["answer"],
+            solution_json=solution,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
     else:
         # For unimplemented input types, echo back the received answer and solution
         result = {

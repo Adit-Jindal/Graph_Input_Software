@@ -57,7 +57,7 @@
 
     <div id="cy"></div>
 
-    <!-- Input box for non-reconstruction questions -->
+    <!-- Input box for text-answer problems -->
     <div id="answerBoxContainer" style="display:none;">
       <label for="userAnswer">Your Answer:</label>
       <textarea id="userAnswer" placeholder="Enter your answer here..."></textarea>
@@ -71,10 +71,12 @@
       <button id="submitBtn" class="success">Submit Answer</button>
     </div>
 
+    <div id="feedback" class="feedback" style="display:none;"></div>
+
     <a href="/questions" class="nav-back">Back to Questions</a>
   </div>
 
-  <!-- Add Node Modal -->
+  <!-- Modals for reconstruction and hints -->
   <div id="addNodeModal" class="modal">
     <div class="modal-content">
       <h3>Add Node</h3>
@@ -87,7 +89,6 @@
     </div>
   </div>
 
-  <!-- Add Edge Modal -->
   <div id="addEdgeModal" class="modal">
     <div class="modal-content">
       <h3>Add Edge</h3>
@@ -98,7 +99,6 @@
     </div>
   </div>
 
-  <!-- Edge Position Modal -->
   <div id="edgePositionModal" class="modal">
     <div class="modal-content">
       <h3>Edge Position</h3>
@@ -114,7 +114,6 @@
     </div>
   </div>
 
-  <!-- Hint Modal -->
   <div id="hintModal" class="modal">
     <div class="modal-content">
       <h3>Hints</h3>
@@ -131,14 +130,18 @@ const inputType = "{{ question['input_type'] }}";
 const questionId = {{ question['id'] }};
 const initialGraph = {{ question.get('graph', {'elements': []}) | tojson }};
 
+// Flags for UI mode
+const isReconstruction = inputType === 'reconstruction';
+const isEdgeSelection = (inputType === 'mst' || inputType === 'bridges');
+
 const cy = cytoscape({
   container: document.getElementById('cy'),
-  elements: inputType === 'reconstruction' ? [] : initialGraph.elements,
+  elements: isReconstruction ? [] : initialGraph.elements,
   style: [
     { selector: 'node', style: { 'label': 'data(id)', 'background-color': '#66b', 'text-valign': 'center', 'color': '#fff' } },
     { selector: 'edge', style: { 
         'width': 2, 
-        'line-color': '#888', 
+        'line-color': '#444', 
         'target-arrow-shape': 'triangle',
         'curve-style': 'bezier',
         'label': 'data(position)',
@@ -151,96 +154,123 @@ const cy = cytoscape({
   layout: { name: 'breadthfirst', directed: true }
 });
 
-// Show answer box for non-reconstruction
-if(inputType !== 'reconstruction'){
-    document.getElementById('answerBoxContainer').style.display = 'block';
-    document.getElementById('addNodeBtn').style.display = 'none';
-    document.getElementById('addEdgeBtn').style.display = 'none';
-    document.getElementById('undoBtn').style.display = 'none';
-    document.getElementById('clearBtn').style.display = 'none';
+// --- UI adjustments ---
+if(isReconstruction){
+    // Reconstruction: show add node/edge buttons
+    document.getElementById('answerBoxContainer').style.display='none';
+}else if(isEdgeSelection){
+    // MST/Bridges: show graph and allow edge selection
+    document.getElementById('answerBoxContainer').style.display='none';
+    document.getElementById('addNodeBtn').style.display='none';
+    document.getElementById('addEdgeBtn').style.display='none';
+    document.getElementById('clearBtn').style.display='none';
+}else{
+    // All other types (Hamiltonian, etc.): show text input
+    document.getElementById('answerBoxContainer').style.display='block';
+    document.getElementById('addNodeBtn').style.display='none';
+    document.getElementById('addEdgeBtn').style.display='none';
+    document.getElementById('undoBtn').style.display='none';
+    document.getElementById('clearBtn').style.display='none';
 }
 
-// --- Reconstruction interaction ---
+// --- Reconstruction logic ---
 const historyStack = [];
 let edgeStart = null;
 let tempEdgeEnd = null;
 
-document.getElementById("addNodeBtn").onclick = ()=>{ showModal('addNodeModal'); };
-document.getElementById("addEdgeBtn").onclick = ()=>{
-  showModal('addEdgeModal');
-  cy.once('tap','node', evt=>{
-    edgeStart = evt.target.id();
-    hideModal('addEdgeModal');
-    cy.once('tap','node', evt2=>{
-      const edgeEnd = evt2.target.id();
-      if(edgeStart===edgeEnd){ alert("Self-loop not allowed"); return; }
-      if(cy.edges().some(e=>e.data('source')===edgeStart && e.data('target')===edgeEnd)){
-        alert("Edge exists"); return;
-      }
-      tempEdgeEnd = edgeEnd;
-      showEdgePositionModal();
-    });
-  });
-};
-document.getElementById("undoBtn").onclick = ()=>{ if(historyStack.length>0) historyStack.pop().element.remove(); };
-document.getElementById("clearBtn").onclick = ()=>{ if(confirm("Erase all?")){ cy.elements().remove(); historyStack.length=0; } };
-
-// --- Modals ---
 function showModal(id){ document.getElementById(id).style.display='block'; }
 function hideModal(id){ document.getElementById(id).style.display='none'; }
+
 function closeAddNodeModal(){ hideModal('addNodeModal'); document.getElementById('nodeId').value=''; }
 function confirmAddNode(){
-  const id=document.getElementById('nodeId').value.trim();
-  if(!id) return;
-  if(cy.getElementById(id).length>0){ alert("Node exists"); return; }
-  const bbox=cy.container().getBoundingClientRect();
-  const x=bbox.width/2+(Math.random()-0.5)*50;
-  const y=bbox.height/2+(Math.random()-0.5)*50;
-  const node = cy.add({ data:{id}, position:{x,y} });
-  historyStack.push({action:'addNode', element:node});
-  closeAddNodeModal();
+    const id = document.getElementById('nodeId').value.trim();
+    if(!id || cy.getElementById(id).length>0){ alert("Invalid or duplicate node"); return; }
+    const bbox = cy.container().getBoundingClientRect();
+    const x = bbox.width/2 + (Math.random()-0.5)*50;
+    const y = bbox.height/2 + (Math.random()-0.5)*50;
+    const node = cy.add({ data:{id}, position:{x,y} });
+    historyStack.push({action:'addNode', element:node});
+    closeAddNodeModal();
 }
 function closeAddEdgeModal(){ hideModal('addEdgeModal'); edgeStart=null; }
 function showEdgePositionModal(){ hideModal('addEdgeModal'); showModal('edgePositionModal'); }
 function closeEdgePositionModal(){ hideModal('edgePositionModal'); edgeStart=null; tempEdgeEnd=null; }
 function confirmAddEdge(){
-  const position=document.getElementById('edgePosition').value;
-  const edge=cy.add({ data:{source:edgeStart, target:tempEdgeEnd, position} });
-  historyStack.push({action:'addEdge', element:edge});
-  closeEdgePositionModal(); edgeStart=null; tempEdgeEnd=null;
+    const position = document.getElementById('edgePosition').value;
+    const edge = cy.add({ data:{source:edgeStart, target:tempEdgeEnd, position} });
+    historyStack.push({action:'addEdge', element:edge});
+    closeEdgePositionModal(); edgeStart=null; tempEdgeEnd=null;
+}
+document.getElementById('addNodeBtn').onclick = ()=>{ showModal('addNodeModal'); };
+document.getElementById('addEdgeBtn').onclick = ()=>{
+    showModal('addEdgeModal');
+    cy.once('tap','node', evt=>{
+        edgeStart = evt.target.id();
+        hideModal('addEdgeModal');
+        cy.once('tap','node', evt2=>{
+            const edgeEnd = evt2.target.id();
+            if(edgeStart===edgeEnd){ alert("Self-loop not allowed"); return; }
+            if(cy.edges().some(e=>e.data('source')===edgeStart && e.data('target')===edgeEnd)){ alert("Edge exists"); return; }
+            tempEdgeEnd = edgeEnd;
+            showEdgePositionModal();
+        });
+    });
+};
+document.getElementById('undoBtn').onclick = ()=>{ if(historyStack.length>0) historyStack.pop().element.remove(); };
+document.getElementById('clearBtn').onclick = ()=>{ if(confirm("Erase all?")){ cy.elements().remove(); historyStack.length=0; } };
+
+// --- Edge Selection for MST/Bridges ---
+const selectedEdges = [];
+if(isEdgeSelection){
+    cy.on('tap', 'edge', function(evt){
+        const e = evt.target;
+        const id = e.id();
+        if(selectedEdges.includes(id)){
+            selectedEdges.splice(selectedEdges.indexOf(id),1);
+            e.style('line-color','#888');
+        }else{
+            selectedEdges.push(id);
+            e.style('line-color','green');
+        }
+    });
 }
 
-// --- Hint logic ---
+// --- Hint modal logic ---
 let hints=[], hintIndex=0;
 function showHintModal(h){ hints=h; hintIndex=0; document.getElementById('hintText').textContent=hints[0]||"No hints."; 
 document.getElementById('hintModal').style.display='block'; document.getElementById('nextHintBtn').style.display=hints.length>1?'inline-block':'none';}
 function nextHint(){ hintIndex++; if(hintIndex<hints.length){ document.getElementById('hintText').textContent=hints[hintIndex];
-if(hintIndex===hints.length-1) document.getElementById('nextHintBtn').style.display='none';}}
-function closeHintModal(){ document.getElementById('hintModal').style.display='none';}
+if(hintIndex===hints.length-1) document.getElementById('nextHintBtn').style.display='none';} }
+function closeHintModal(){ document.getElementById('hintModal').style.display='none'; }
 
 // --- Submit ---
 document.getElementById('submitBtn').onclick = async ()=>{
-  let answer;
-  if(inputType==='reconstruction'){
-    answer = { elements: cy.json().elements };
-  } else {
-    answer = document.getElementById('userAnswer').value.split(',').map(s=>s.trim()).filter(Boolean);
-  }
+    let answer;
+    if(isReconstruction){
+        answer = { elements: cy.json().elements };
+        answer.elements.edges.forEach(e=>{ if(!('position' in e.data)) e.data.position=null; });
+    }else if(isEdgeSelection){
+        answer = selectedEdges.map(id=>{
+            const e = cy.getElementById(id);
+            return {source:e.data('source'), target:e.data('target')};
+        });
+    }else{
+        answer = document.getElementById('userAnswer').value.split(',').map(s=>s.trim()).filter(Boolean);
+    }
 
-  const res = await fetch('/api/submit_answer',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({input_type:inputType, question_id:questionId, answer, difficulty:'hard'})
-  });
-  const data = await res.json();
-
-  if(data.correct===true){
-    showHintModal(['✅ CORRECT!']);
-  } else if(data.correct===false){
-    showHintModal(data.hints || ['No hints available.']);
-  } else {
-    showHintModal([data.message || JSON.stringify(data,null,2)]);
-  }
+    const res = await fetch('/api/submit_answer',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({input_type:inputType, question_id:questionId, answer, difficulty:'hard'})
+    });
+    const data = await res.json();
+    if(data.correct===true){
+        showHintModal(['✅ CORRECT!']);
+    }else if(data.correct===false){
+        showHintModal(data.hints || ['No hints available.']);
+    }else{
+        showHintModal([data.message || JSON.stringify(data,null,2)]);
+    }
 };
 </script>
 </body>
