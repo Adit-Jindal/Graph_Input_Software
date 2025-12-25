@@ -124,6 +124,14 @@ def submit_answer():
             hint_templates=HINT_TEMPLATES,
             difficulty=difficulty
         )
+    elif input_type == "mst":
+        from logic.process_mst import process_mst_submission, HINT_TEMPLATES
+        result = process_mst_submission(
+            user_json=data["answer"],
+            question_json=question,
+            hint_templates=HINT_TEMPLATES,
+            difficulty=difficulty
+        )
     else:
         # For unimplemented input types, echo back the received answer and solution
         result = {

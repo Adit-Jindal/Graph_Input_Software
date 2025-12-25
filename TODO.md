@@ -23,6 +23,11 @@
 ## Checks for Longest cycle (Text - list):
 
 ## Checks for MST (Edge selection):
+- Count of edges
+- Edge existence
+- Connectivity
+- Acyclicity
+- Minimum weight possible
 
 ## Checks for Preorder/Postorder/Inorder (Text - list):
 

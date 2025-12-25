@@ -1,6 +1,7 @@
 {
   "id": 4,
   "input_type": "eulerian_path",
+  "directed": false,
   "statement": "Give a valid Eulerian path for the given graph.",
   "graph": {
     "style": [

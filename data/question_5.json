@@ -1,0 +1,37 @@
+{
+  "id": 5,
+  "input_type": "mst",
+  "directed": false,
+  "statement": "Select all edges that form a Minimum Spanning Tree in the graph below.",
+  "graph": {
+    "elements": {
+      "nodes": [
+        { "data": { "id": "A" } },
+        { "data": { "id": "B" } },
+        { "data": { "id": "C" } },
+        { "data": { "id": "D" } },
+        { "data": { "id": "E" } },
+        { "data": { "id": "F" } },
+        { "data": { "id": "G" } },
+        { "data": { "id": "H" } },
+        { "data": { "id": "I" } }
+      ],
+      "edges": [
+        { "data": { "source": "A", "target": "B" } },
+        { "data": { "source": "A", "target": "C" } },
+        { "data": { "source": "B", "target": "C" } },
+        { "data": { "source": "B", "target": "D" } },
+        { "data": { "source": "C", "target": "F" } },
+        { "data": { "source": "C", "target": "I" } },
+        { "data": { "source": "D", "target": "E" } },
+        { "data": { "source": "D", "target": "I" } },
+        { "data": { "source": "D", "target": "G" } },
+        { "data": { "source": "E", "target": "G" } },
+        { "data": { "source": "E", "target": "H" } },
+        { "data": { "source": "F", "target": "G" } },
+        { "data": { "source": "F", "target": "I" } },
+        { "data": { "source": "G", "target": "H" } }
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 {
     "id": 2,
     "input_type": "hamiltonian_path",
+    "directed": false,
     "statement": "Give a valid Hamiltonian path for the following graph.",
     "graph": {
         "style": [

@@ -43,7 +43,7 @@ def process_eulerian_submission(user_json, question_json, hint_templates, diffic
         }
     
     # Compute differences
-    results = diff_eulerian(candidate, question_json.get("graph", {}))
+    results = diff_eulerian(candidate, question_json.get("graph", {}), question_json.get("directed", False))
 
     # If all checks passed
     if all(v[0] for v in results.values()):

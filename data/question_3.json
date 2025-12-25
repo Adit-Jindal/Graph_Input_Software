@@ -1,6 +1,7 @@
 {
   "id": 3,
   "input_type": "bridges",
+  "directed": false,
   "statement": "Select all edges that are bridges in the graph below.",
   "solution": [
     { "source": "A", "target": "B" }
