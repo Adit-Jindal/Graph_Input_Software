@@ -30,6 +30,11 @@
 - Minimum weight possible
 
 ## Checks for Preorder/Postorder/Inorder (Text - list):
+- Nodes exist
+- Nodes repeated
+- Length of list
+- Singular root
+- Nodes at wrong indices
 
 ## Checks for Reconstruction (graph input):
 - Nodes

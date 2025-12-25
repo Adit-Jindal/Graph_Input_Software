@@ -1,7 +1,8 @@
-# logic/preorder_compare.py
 import networkx as nx
 
-def cytoscape_to_nx_graph(cy_json, directed=False):
+
+def cytoscape_to_nx_graph(cy_json, directed=True):
+    """Convert Cytoscape JSON to a NetworkX DiGraph, preserving edge attributes."""
     if directed:
         G = nx.DiGraph()
     else:
@@ -23,7 +24,9 @@ def cytoscape_to_nx_graph(cy_json, directed=False):
         tgt = d.get("target")
         if src is None or tgt is None:
             continue
-        G.add_edge(str(src), str(tgt))
+        # copy edge attributes (like position)
+        attrs = {k: v for k, v in d.items() if k not in ("source", "target")}
+        G.add_edge(str(src), str(tgt), **attrs)
 
     return G
 
@@ -32,7 +35,7 @@ def check_nodes_exist(G, candidate_list):
     given = list(candidate_list)
     missing = [v for v in given if v not in G.nodes()]
     if missing:
-        return False, missing
+        return False, [missing]
     return True, []
 
 
@@ -44,7 +47,7 @@ def check_no_repeats(candidate_list):
             duplicates.append(v)
         seen.add(v)
     if duplicates:
-        return False, duplicates
+        return False, [duplicates]
     return True, []
 
 
@@ -56,55 +59,104 @@ def check_correct_length(G, candidate_list):
     return True, [n, L]
 
 
-def check_consecutive_edges(G, candidate_list, directed=False):
-    missing = []
-    for i in range(len(candidate_list)-1):
-        u = candidate_list[i]
-        v = candidate_list[i+1]
-        if directed:
-            ok = G.has_edge(u, v)
-        else:
-            ok = G.has_edge(u, v) or G.has_edge(v, u)
-        if not ok:
-            missing.append((u, v))
-    if missing:
-        return False, missing
-    return True, []
+def find_root(G):
+    roots = [n for n, d in G.in_degree() if d == 0]
+    return roots
 
 
-def check_path_spans_all_nodes(G, candidate_list):
-    set_given = set(candidate_list)
-    missing_nodes = [n for n in G.nodes() if n not in set_given]
-    if missing_nodes:
-        return False, missing_nodes
-    return True, []
+def build_preorder(G):
+    """Return preorder traversal list for the tree encoded in G.
+    Edge attribute 'position' is used to order children ('left' before 'right').
+    If position missing, children are ordered by node id string.
+    """
+    roots = find_root(G)
+    if len(roots) != 1:
+        return None  # invalid tree
+    root = roots[0]
+
+    def children_order(node):
+        kids = list(G.successors(node)) if G.is_directed() else [v for u, v in G.edges(node)]
+        left = []
+        right = []
+        other = []
+        for k in kids:
+            data = G.get_edge_data(node, k) or {}
+            pos = data.get('position')
+            if pos == 'left':
+                left.append(k)
+            elif pos == 'right':
+                right.append(k)
+            else:
+                other.append(k)
+        # deterministic order for 'other'
+        other_sorted = sorted(other, key=lambda x: str(x))
+        return [str(x) for x in left + other_sorted + right]
+
+    order = []
+
+    def dfs(u):
+        order.append(str(u))
+        for v in children_order(u):
+            dfs(v)
+
+    dfs(root)
+    return order
 
 
-def diff_preorder(candidate, graph_json, directed=False):
+def check_single_root(G):
+    roots = find_root(G)
+    if len(roots) != 1:
+        return False, roots
+    return True, [roots[0]]
+
+
+def check_traversal_matches(candidate, G):
+    expected = build_preorder(G)
+    if expected is None:
+        return False, ['invalid_tree', []]
+
+    mismatches = []
+    maxlen = max(len(candidate), len(expected))
+    for i in range(maxlen):
+        exp = expected[i] if i < len(expected) else None
+        act = candidate[i] if i < len(candidate) else None
+        # normalize to strings for comparison when possible
+        exp_str = str(exp) if exp is not None else None
+        act_str = str(act) if act is not None else None
+        if exp_str != act_str:
+            mismatches.append([act_str])
+
+    if not mismatches:
+        return True, []
+
+    return False, [mismatches]
+
+
+def diff_preorder(candidate, graph_json, directed=True):
     results = {}
     G = cytoscape_to_nx_graph(graph_json, directed=directed)
 
     v, p = check_nodes_exist(G, candidate)
-    results["nodes_exist"] = (v, p)
+    results['nodes_exist'] = (v, p)
     if not v:
         return results
 
     v, p = check_no_repeats(candidate)
-    results["no_repeats"] = (v, p)
+    results['no_repeats'] = (v, p)
     if not v:
         return results
 
     v, p = check_correct_length(G, candidate)
-    results["correct_length"] = (v, p)
+    results['correct_length'] = (v, p)
     if not v:
         return results
 
-    v, p = check_consecutive_edges(G, candidate, directed=directed)
-    results["consecutive_edges_exist"] = (v, p)
+    v, p = check_single_root(G)
+    results['single_root'] = (v, p)
     if not v:
         return results
 
-    v, p = check_path_spans_all_nodes(G, candidate)
-    results["path_spans_all_nodes"] = (v, p)
+    v, p = check_traversal_matches(candidate, G)
+    results['preorder_matches'] = (v, p)
 
     return results

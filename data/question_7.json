@@ -1,0 +1,40 @@
+{
+  "id": 7,
+  "input_type": "postorder",
+  "directed": false,
+  "statement": "Perform a postorder traversal on the given tree and list the nodes in the order they are encountered in.",
+  "solution": [
+    "E", "J", "K", "F", "G", "B", "C", "L", "H", "I", "D", "A"
+  ],
+  "graph": {
+    "elements": {
+      "nodes": [
+        { "data": { "id": "A" } },
+        { "data": { "id": "B" } },
+        { "data": { "id": "C" } },
+        { "data": { "id": "D" } },
+        { "data": { "id": "E" } },
+        { "data": { "id": "F" } },
+        { "data": { "id": "G" } },
+        { "data": { "id": "H" } },
+        { "data": { "id": "I" } },
+        { "data": { "id": "J" } },
+        { "data": { "id": "K" } },
+        { "data": { "id": "L" } }
+      ],
+      "edges": [
+        { "data": { "source": "A", "target": "B" } },
+        { "data": { "source": "B", "target": "E" } },
+        { "data": { "source": "B", "target": "F" } },
+        { "data": { "source": "F", "target": "J" } },
+        { "data": { "source": "F", "target": "K" } },
+        { "data": { "source": "B", "target": "G" } },
+        { "data": { "source": "A", "target": "C" } },
+        { "data": { "source": "A", "target": "D" } },
+        { "data": { "source": "D", "target": "H" } },
+        { "data": { "source": "D", "target": "I" } },
+        { "data": { "source": "H", "target": "L" } }
+      ]
+    }
+  }
+}

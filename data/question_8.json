@@ -1,0 +1,36 @@
+{
+  "id": 8,
+  "input_type": "inorder",
+  "directed": false,
+  "statement": "Perform an inorder traversal on the given tree and list the nodes in the order they are encountered in.",
+  "solution": [
+    "D", "B", "H", "E", "A", "F", "C", "I", "G", "J"
+  ],
+  "graph": {
+    "elements": {
+      "nodes": [
+        { "data": { "id": "A" } },
+        { "data": { "id": "B" } },
+        { "data": { "id": "C" } },
+        { "data": { "id": "D" } },
+        { "data": { "id": "E" } },
+        { "data": { "id": "F" } },
+        { "data": { "id": "G" } },
+        { "data": { "id": "H" } },
+        { "data": { "id": "I" } },
+        { "data": { "id": "J" } }
+      ],
+      "edges": [
+        { "data": { "source": "A", "target": "B", "position": "left" } },
+        { "data": { "source": "B", "target": "D", "position": "left" } },
+        { "data": { "source": "B", "target": "E", "position": "right" } },
+        { "data": { "source": "E", "target": "H", "position": "left" } },
+        { "data": { "source": "A", "target": "C", "position": "right" } },
+        { "data": { "source": "C", "target": "F", "position": "left" } },
+        { "data": { "source": "C", "target": "G", "position": "right" } },
+        { "data": { "source": "G", "target": "I", "position": "left" } },
+        { "data": { "source": "G", "target": "J", "position": "right" } }
+      ]
+    }
+  }
+}
