@@ -6,6 +6,10 @@
 - Extra edges
 
 ## Checks for Eulerian paths (Text - list):
+- All nodes exist
+- Each step follows an edge
+- Eulerian degree condition
+- Every edge used exactly once
 
 ## Checks for Given_cycle (Edge selection):
 
