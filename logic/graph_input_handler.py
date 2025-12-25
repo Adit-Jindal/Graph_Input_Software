@@ -25,6 +25,13 @@ def cytoscape_to_nx(cy_data):
     Convert Cytoscape JSON export to a NetworkX directed graph.
     Handles both simple graphs and trees.
     """
+    # undirected = not any(
+    #     e.get("data", {}).get("directed", True)
+    #     for e in cy_data.get("elements", {}).get("edges", [])
+    # )
+            
+    # G = nx.Graph() if undirected else nx.DiGraph()
+
     G = nx.DiGraph()
 
     # Add nodes

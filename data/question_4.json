@@ -1,0 +1,175 @@
+{
+  "id": 4,
+  "input_type": "eulerian_path",
+  "statement": "Give a valid Eulerian path for the given graph.",
+  "graph": {
+    "style": [
+      {
+        "selector": "edge",
+        "style": {
+          "curve-style": "bezier",
+          "target-arrow-shape": "none",
+          "source-arrow-shape": "none",
+          "line-color": "#ccc",
+          "width": 2
+        }
+      }
+    ],
+    "elements": {
+      "nodes": [
+        {
+          "data": { "id": "1" },
+          "position": { "x": 120, "y": 120 },
+          "group": "nodes",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": false,
+          "classes": ""
+        },
+        {
+          "data": { "id": "2" },
+          "position": { "x": 340, "y": 120 },
+          "group": "nodes",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": false,
+          "classes": ""
+        },
+        {
+          "data": { "id": "3" },
+          "position": { "x": 340, "y": 320 },
+          "group": "nodes",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": false,
+          "classes": ""
+        },
+        {
+          "data": { "id": "4" },
+          "position": { "x": 120, "y": 320 },
+          "group": "nodes",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": false,
+          "classes": ""
+        },
+        {
+          "data": { "id": "5" },
+          "position": { "x": 500, "y": 200 },
+          "group": "nodes",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": false,
+          "classes": ""
+        }
+      ],
+      "edges": [
+        {
+          "data": {
+            "id": "1-2",
+            "source": "1",
+            "target": "2"
+          },
+          "group": "edges",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": true,
+          "classes": ""
+        },
+        {
+          "data": {
+            "id": "2-3",
+            "source": "2",
+            "target": "3"
+          },
+          "group": "edges",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": true,
+          "classes": ""
+        },
+        {
+          "data": {
+            "id": "3-4",
+            "source": "3",
+            "target": "4"
+          },
+          "group": "edges",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": true,
+          "classes": ""
+        },
+        {
+          "data": {
+            "id": "4-1",
+            "source": "4",
+            "target": "1"
+          },
+          "group": "edges",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": true,
+          "classes": ""
+        },
+        {
+          "data": {
+            "id": "4-2",
+            "source": "4",
+            "target": "2"
+          },
+          "group": "edges",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": true,
+          "classes": ""
+        },
+        {
+          "data": {
+            "id": "2-5",
+            "source": "2",
+            "target": "5"
+          },
+          "group": "edges",
+          "removed": false,
+          "selected": false,
+          "selectable": true,
+          "locked": false,
+          "grabbable": true,
+          "pannable": true,
+          "classes": ""
+        }
+      ]
+    }
+  }
+}

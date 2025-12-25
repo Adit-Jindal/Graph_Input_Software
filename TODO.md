@@ -1,12 +1,24 @@
 - make the graph input method more user-friendly (reconstruction)
+- add difficulty levels
 
 ## Checks for Bridges (Edge selection):
+- Missing bridges
+- Extra edges
 
 ## Checks for Eulerian paths (Text - list):
 
 ## Checks for Given_cycle (Edge selection):
 
 ## Checks for Hamiltonian paths (Text - list):
+- Node existence
+- Repeated nodes
+- Length of path
+- Node adjacency
+- Missing nodes
+
+## Checks for Longest cycle (Text - list):
+
+## Checks for MST (Edge selection):
 
 ## Checks for Preorder/Postorder/Inorder (Text - list):
 
@@ -16,5 +28,7 @@
 - Root
 - Parent-child pairs
 - Child direction
+
+## Checks for Shortest cycle (Text - list):
 
 ## Checks for Shortest paths (Text - list):

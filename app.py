@@ -84,7 +84,7 @@ def submit_answer():
             hint_templates=HINT_TEMPLATES,
             difficulty=difficulty
         )
-    elif input_type == "eulerian":
+    elif input_type == "eulerian_path":
         from logic.process_eulerian import process_eulerian_submission, HINT_TEMPLATES
         result = process_eulerian_submission(
             user_json=data["answer"],

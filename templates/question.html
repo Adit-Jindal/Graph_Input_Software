@@ -134,6 +134,27 @@ const initialGraph = {{ question.get('graph', {'elements': []}) | tojson }};
 const isReconstruction = inputType === 'reconstruction';
 const isEdgeSelection = (inputType === 'mst' || inputType === 'bridges');
 
+// choose layout: use preset when initial positions exist, otherwise use breadthfirst
+let layoutOptions;
+(function(){
+  try{
+    const els = initialGraph && initialGraph.elements;
+    let hasPositions = false;
+    if(Array.isArray(els)){
+      hasPositions = els.some(e=>e.position && typeof e.position.x === 'number');
+    }else if(els && Array.isArray(els.nodes)){
+      hasPositions = els.nodes.some(n=>n.position && typeof n.position.x === 'number');
+    }
+    if(isReconstruction){
+      layoutOptions = { name: 'preset' };
+    }else{
+      layoutOptions = hasPositions ? { name: 'preset' } : { name: 'breadthfirst', directed: true };
+    }
+  }catch(e){
+    layoutOptions = { name: 'breadthfirst', directed: true };
+  }
+})();
+
 const cy = cytoscape({
   container: document.getElementById('cy'),
   elements: isReconstruction ? [] : initialGraph.elements,
@@ -151,7 +172,7 @@ const cy = cytoscape({
       } 
     }
   ],
-  layout: { name: 'breadthfirst', directed: true }
+  layout: layoutOptions
 });
 
 // --- UI adjustments ---

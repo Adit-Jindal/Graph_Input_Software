@@ -36,7 +36,7 @@ def check_nodes_exist(G, candidate_list):
     given = list(candidate_list)
     missing = [v for v in given if v not in G.nodes()]
     if missing:
-        return False, missing
+        return False, [missing]
     return True, []
 
 def check_no_repeats(candidate_list):
@@ -47,7 +47,7 @@ def check_no_repeats(candidate_list):
             duplicates.append(v)
         seen.add(v)
     if duplicates:
-        return False, duplicates
+        return False, [duplicates]
     return True, []
 
 def check_correct_length(G, candidate_list):
@@ -69,14 +69,14 @@ def check_consecutive_edges(G, candidate_list, directed=False):
         if not ok:
             missing.append((u, v))
     if missing:
-        return False, missing
+        return False, [missing]
     return True, []
 
 def check_path_spans_all_nodes(G, candidate_list):
     set_given = set(candidate_list)
     missing_nodes = [n for n in G.nodes() if n not in set_given]
     if missing_nodes:
-        return False, missing_nodes
+        return False, [missing_nodes]
     return True, []
 
 def diff_hamiltonian(candidate, graph_json, directed=False):
