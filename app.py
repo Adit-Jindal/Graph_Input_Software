@@ -152,3 +152,6 @@ def admin_new_question():
         save_question(q)
         return jsonify({"status": "success", "id": q["id"]})
     return render_template("admin_new.html")
+
+if __name__ == "__main__":
+    app.run(debug=True)
