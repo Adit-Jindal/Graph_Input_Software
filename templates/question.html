@@ -277,7 +277,21 @@ document.getElementById('submitBtn').onclick = async ()=>{
             return {source:e.data('source'), target:e.data('target')};
         });
     }else{
+      if(inputType === 'given_cycle'){
+        const raw = document.getElementById('userAnswer').value.trim();
+        let parsedAnswer = [];
+        try{
+          const p = JSON.parse(raw);
+          if(Array.isArray(p)) parsedAnswer = p;
+        }catch(err){
+          parsedAnswer = raw.split(';').map(p => p.trim()).filter(Boolean).map(p =>
+                           p.replace(/^\[|\]$/g, '').split(',').map(s => s.trim()).filter(Boolean)
+                         );
+        }
+        answer = parsedAnswer;
+      }else{
         answer = document.getElementById('userAnswer').value.split(',').map(s=>s.trim()).filter(Boolean);
+      }
     }
 
     const res = await fetch('/api/submit_answer',{

@@ -1,0 +1,50 @@
+{
+  "id": 12,
+  "input_type": "given_cycle",
+  "directed": false,
+  "statement": "Find all the cycles of cost 7 in the graph below.",
+  "solution": [
+    ["A", "B", "C", "D"], ["D", "G", "H"], ["D", "E", "G", "H"]
+  ],
+  "graph": {
+    "elements": {
+      "nodes": [
+        { "data": { "id": "A" } },
+        { "data": { "id": "B" } },
+        { "data": { "id": "C" } },
+        { "data": { "id": "D" } },
+        { "data": { "id": "E" } },
+        { "data": { "id": "F" } },
+        { "data": { "id": "G" } },
+        { "data": { "id": "H" } },
+        { "data": { "id": "I" } },  
+        { "data": { "id": "J" } },
+        { "data": { "id": "K" } },
+        { "data": { "id": "L" } },
+        { "data": { "id": "M" } },
+        { "data": { "id": "N" } }
+      ],
+      "edges": [
+        { "data": { "source": "A", "target": "B", "weight": 1 } },
+        { "data": { "source": "B", "target": "C", "weight": 2 } },
+        { "data": { "source": "C", "target": "D", "weight": 2 } },
+        { "data": { "source": "D", "target": "A", "weight": 2 } },
+        { "data": { "source": "A", "target": "F", "weight": 1 } },
+        { "data": { "source": "F", "target": "E", "weight": 2 } },
+        { "data": { "source": "E", "target": "D", "weight": 3 } },
+        { "data": { "source": "D", "target": "G", "weight": 5 } },
+        { "data": { "source": "D", "target": "H", "weight": 1 } },
+        { "data": { "source": "E", "target": "G", "weight": 2 } },
+        { "data": { "source": "H", "target": "G", "weight": 1 } },
+        { "data": { "source": "H", "target": "M", "weight": 2 } },
+        { "data": { "source": "H", "target": "N", "weight": 1 } },
+        { "data": { "source": "J", "target": "E", "weight": 3 } },
+        { "data": { "source": "J", "target": "G", "weight": 1 } },
+        { "data": { "source": "J", "target": "I", "weight": 3 } },
+        { "data": { "source": "F", "target": "I", "weight": 1 } },
+        { "data": { "source": "F", "target": "K", "weight": 2 } },
+        { "data": { "source": "K", "target": "L", "weight": 3 } }
+      ]
+    }
+  }
+}
