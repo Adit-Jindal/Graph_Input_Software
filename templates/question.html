@@ -34,6 +34,19 @@
       gap: 10px;
       margin-top: 20px;
     }
+    /* Info button pinned to top-right */
+    #infoBtn{
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1200;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #2196F3;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
     .modal input[type="text"], .modal select, #userAnswer {
       width: 100%;
       padding: 8px;
@@ -65,6 +78,7 @@
 
     <div class="controls">
       <button id="addNodeBtn">Add Node</button>
+      <button id="infoBtn">Info</button>
       <button id="addEdgeBtn">Add Edge</button>
       <button id="undoBtn">Undo Last</button>
       <button id="clearBtn" class="danger">Clear Graph</button>
@@ -110,6 +124,17 @@
       <div class="modal-buttons">
         <button onclick="closeEdgePositionModal()" class="danger">Cancel</button>
         <button onclick="confirmAddEdge()" class="success">Add Edge</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal">
+    <div class="modal-content">
+      <h3>Instructions / Info</h3>
+      <label for="infoText">Instructions for this question:</label>
+      <textarea id="infoText" rows="6" readonly placeholder="No instructions provided."></textarea>
+      <div class="modal-buttons">
+        <button onclick="closeInfoModal()" class="danger">Close</button>
       </div>
     </div>
   </div>
@@ -203,6 +228,35 @@ let tempEdgeEnd = null;
 function showModal(id){ document.getElementById(id).style.display='block'; }
 function hideModal(id){ document.getElementById(id).style.display='none'; }
 
+function showInfoModal(){
+  const key = `question_info_${questionId}`;
+  const existing = localStorage.getItem(key);
+  const defaults = {
+    'given_cycle': 'Enter cycles as lists, separated by semi-colons. Examples: [A,B];[B,C,E]',
+    'bridges': 'Select all bridge edges by clicking them on the graph. Selected edges will be highlighted in green.',
+    'mst': 'Select edges that form the Minimum Spanning Tree. Click edges to toggle selection.',
+    'reconstruction': 'Use Add Node and Add Edge to reconstruct the target tree/graph.\n1. Click Add Node, and enter the node\'s label.\n2. Click Add Edge, then select the source and target nodes by clicking them in the graph.\n3. Choose edge position (e.g., left/right child for trees).',
+    'shortest_path': 'Enter the shortest path as a comma-separated list of nodes, e.g. A,B,C,D.',
+    'shortest_cycle': 'Find and enter the shortest cycle as a comma-separated list of nodes without repeating the first node, e.g. A,B,C.',
+    'eulerian': 'Enter the Eulerian circuit as a comma-separated list of node, e.g. A,B,C.',
+    'hamiltonian': 'Enter the Hamiltonian cycle as a comma-separated list of nodes, e.g. A,B,C,D.',
+    'inorder_traversal': 'Enter the in-order traversal of the tree as a comma-separated list of nodes, e.g. D,B,E,A,F,C.',
+    'preorder_traversal': 'Enter the pre-order traversal of the tree as a comma-separated list of nodes, e.g. A,B,D,E,C,F.',
+    'postorder_traversal': 'Enter the post-order traversal of the tree as a comma-separated list of nodes, e.g. D,E,B,F,C,A.',
+    'longest_cycle': 'Enter the longest cycle as a comma-separated list of nodes without repeating the first node, e.g. A,B,C.',
+  };
+  const defaultText = defaults[inputType] || '';
+  document.getElementById('infoText').value = (existing !== null && existing !== undefined) ? (existing || defaultText) : defaultText;
+  showModal('infoModal');
+}
+function closeInfoModal(){ hideModal('infoModal'); }
+function saveInfo(){
+  const key = `question_info_${questionId}`;
+  const txt = document.getElementById('infoText').value || '';
+  localStorage.setItem(key, txt);
+  hideModal('infoModal');
+}
+
 function closeAddNodeModal(){ hideModal('addNodeModal'); document.getElementById('nodeId').value=''; }
 function confirmAddNode(){
     const id = document.getElementById('nodeId').value.trim();
@@ -224,6 +278,7 @@ function confirmAddEdge(){
     closeEdgePositionModal(); edgeStart=null; tempEdgeEnd=null;
 }
 document.getElementById('addNodeBtn').onclick = ()=>{ showModal('addNodeModal'); };
+document.getElementById('infoBtn').onclick = ()=>{ showInfoModal(); };
 document.getElementById('addEdgeBtn').onclick = ()=>{
     showModal('addEdgeModal');
     cy.once('tap','node', evt=>{

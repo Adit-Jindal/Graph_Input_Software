@@ -1,6 +1,5 @@
 - make the graph input method more user-friendly (reconstruction)
 - add difficulty levels
-- add input instructions to question.html
 
 ## Checks for Bridges (Edge selection):
 - Missing bridges
