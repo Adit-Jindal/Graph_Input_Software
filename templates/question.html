@@ -129,6 +129,7 @@
 const inputType = "{{ question['input_type'] }}";
 const questionId = {{ question['id'] }};
 const initialGraph = {{ question.get('graph', {'elements': []}) | tojson }};
+const isDirected = {{ 'true' if question.get('directed', True) else 'false' }};
 
 // Flags for UI mode
 const isReconstruction = inputType === 'reconstruction';
@@ -163,7 +164,7 @@ const cy = cytoscape({
     { selector: 'edge', style: { 
         'width': 2, 
         'line-color': '#444', 
-        'target-arrow-shape': 'triangle',
+        'target-arrow-shape': isDirected ? 'triangle' : 'none',
         'curve-style': 'bezier',
         'label': 'data(position)',
         'font-size': 10,

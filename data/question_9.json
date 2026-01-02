@@ -1,0 +1,50 @@
+{
+  "id": 9,
+  "input_type": "shortest_cycle",
+  "directed": false,
+  "statement": "Find the shortest cycle in the graph below.",
+  "solution": [
+    "J", "G", "E"
+  ],
+  "graph": {
+    "elements": {
+      "nodes": [
+        { "data": { "id": "A" } },
+        { "data": { "id": "B" } },
+        { "data": { "id": "C" } },
+        { "data": { "id": "D" } },
+        { "data": { "id": "E" } },
+        { "data": { "id": "F" } },
+        { "data": { "id": "G" } },
+        { "data": { "id": "H" } },
+        { "data": { "id": "I" } },  
+        { "data": { "id": "J" } },
+        { "data": { "id": "K" } },
+        { "data": { "id": "L" } },
+        { "data": { "id": "M" } },
+        { "data": { "id": "N" } }
+      ],
+      "edges": [
+        { "data": { "source": "A", "target": "B" } },
+        { "data": { "source": "B", "target": "C" } },
+        { "data": { "source": "C", "target": "D" } },
+        { "data": { "source": "D", "target": "A" } },
+        { "data": { "source": "A", "target": "F" } },
+        { "data": { "source": "F", "target": "E" } },
+        { "data": { "source": "E", "target": "D" } },
+        { "data": { "source": "D", "target": "G" } },
+        { "data": { "source": "D", "target": "H" } },
+        { "data": { "source": "E", "target": "G" } },
+        { "data": { "source": "H", "target": "G" } },
+        { "data": { "source": "H", "target": "M" } },
+        { "data": { "source": "H", "target": "N" } },
+        { "data": { "source": "J", "target": "E" } },
+        { "data": { "source": "J", "target": "G" } },
+        { "data": { "source": "J", "target": "I" } },
+        { "data": { "source": "F", "target": "I" } },
+        { "data": { "source": "F", "target": "K" } },
+        { "data": { "source": "K", "target": "L" } }
+      ]
+    }
+  }
+}

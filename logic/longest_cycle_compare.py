@@ -1,4 +1,4 @@
-# logic/longest_cycle_compare.py
+# logic/shortest_cycle_compare.py
 import networkx as nx
 
 def cytoscape_to_nx_graph(cy_json, directed=False):
@@ -48,8 +48,8 @@ def check_no_repeats(candidate_list):
     return True, []
 
 
-def check_correct_length(G, candidate_list):
-    n = G.number_of_nodes()
+def check_correct_length(solution, candidate_list):
+    n = len(solution)
     L = len(candidate_list)
     if L != n:
         return False, [n, L]
@@ -72,15 +72,16 @@ def check_consecutive_edges(G, candidate_list, directed=False):
     return True, []
 
 
-def check_path_spans_all_nodes(G, candidate_list):
+def check_path_spans_all_nodes(solution, candidate_list):
+    soln_nodes = set(solution)
     set_given = set(candidate_list)
-    missing_nodes = [n for n in G.nodes() if n not in set_given]
+    missing_nodes = [n for n in soln_nodes if n not in set_given]
     if missing_nodes:
         return False, missing_nodes
     return True, []
 
 
-def diff_longest_cycle(candidate, graph_json, directed=False):
+def diff_longest_cycle(candidate, graph_json, solution, directed=False):
     results = {}
     G = cytoscape_to_nx_graph(graph_json, directed=directed)
 
@@ -94,17 +95,17 @@ def diff_longest_cycle(candidate, graph_json, directed=False):
     if not v:
         return results
 
-    v, p = check_correct_length(G, candidate)
-    results["correct_length"] = (v, p)
-    if not v:
-        return results
-
     v, p = check_consecutive_edges(G, candidate, directed=directed)
     results["consecutive_edges_exist"] = (v, p)
     if not v:
         return results
 
-    v, p = check_path_spans_all_nodes(G, candidate)
+    v, p = check_correct_length(solution, candidate)
+    results["correct_length"] = (v, p)
+    if not v:
+        return results
+
+    v, p = check_path_spans_all_nodes(solution, candidate)
     results["path_spans_all_nodes"] = (v, p)
 
     return results
