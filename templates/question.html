@@ -166,7 +166,7 @@ const cy = cytoscape({
         'line-color': '#444', 
         'target-arrow-shape': isDirected ? 'triangle' : 'none',
         'curve-style': 'bezier',
-        'label': 'data(position)',
+        'label': function(ele) { return ele.data('weight') || ele.data('position') || ''; },
         'font-size': 10,
         'text-background-opacity': 1,
         'text-background-color': '#fff'

@@ -1,0 +1,45 @@
+{
+  "id": 11,
+  "input_type": "shortest_path",
+  "directed": false,
+  "statement": "Find the shortest path (one with the least total cost) from A to H in the graph below.",
+  "solution": [
+    "A", "L", "M", "D", "E", "F", "G", "H"
+  ],
+  "graph": {
+    "elements": {
+      "nodes": [
+        { "data": { "id": "A" } },
+        { "data": { "id": "B" } },
+        { "data": { "id": "C" } },
+        { "data": { "id": "D" } },
+        { "data": { "id": "E" } },
+        { "data": { "id": "F" } },
+        { "data": { "id": "G" } },
+        { "data": { "id": "H" } },
+        { "data": { "id": "I" } },  
+        { "data": { "id": "J" } },
+        { "data": { "id": "K" } },
+        { "data": { "id": "L" } },
+        { "data": { "id": "M" } }
+      ],
+      "edges": [
+        { "data": { "source": "A", "target": "B", "weight": 3 } },
+        { "data": { "source": "B", "target": "C", "weight": 8 } },
+        { "data": { "source": "C", "target": "D", "weight": 2 } },
+        { "data": { "source": "D", "target": "M", "weight": 2 } },
+        { "data": { "source": "A", "target": "L", "weight": 5 } },
+        { "data": { "source": "M", "target": "L", "weight": 5 } },
+        { "data": { "source": "L", "target": "K", "weight": 2 } },
+        { "data": { "source": "J", "target": "K", "weight": 2 } },
+        { "data": { "source": "J", "target": "I", "weight": 20 } },
+        { "data": { "source": "H", "target": "I", "weight": 6 } },
+        { "data": { "source": "H", "target": "G", "weight": 2 } },
+        { "data": { "source": "H", "target": "M", "weight": 12 } },
+        { "data": { "source": "D", "target": "E", "weight": 1 } },
+        { "data": { "source": "F", "target": "E", "weight": 2 } },
+        { "data": { "source": "F", "target": "G", "weight": 2 } }
+      ]
+    }
+  }
+}
