@@ -12,7 +12,12 @@
 - Eulerian degree condition
 - Every edge used exactly once
 
-## Checks for Given_cycle (Edge selection):
+## Checks for Given_cycle (Text - List of lists):
+- Node existence
+- Node repitition
+- Correct length of each
+- Node adjacency
+- Number of cycles in answer
 
 ## Checks for Hamiltonian paths (Text - list):
 - Node existence
@@ -22,6 +27,11 @@
 - Missing nodes
 
 ## Checks for Longest cycle (Text - list):
+- Node existence
+- Repeated nodes
+- Node adjacency
+- Correct length
+- Node order
 
 ## Checks for MST (Edge selection):
 - Count of edges
@@ -45,5 +55,15 @@
 - Child direction
 
 ## Checks for Shortest cycle (Text - list):
+- Node existence
+- Repeated nodes
+- Node adjacency
+- Correct length
+- Node order
 
 ## Checks for Shortest paths (Text - list):
+- Node existence
+- Repeated nodes
+- Node adjacency
+- Correct length
+- Node order
