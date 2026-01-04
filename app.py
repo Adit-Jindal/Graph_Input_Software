@@ -147,8 +147,11 @@ def submit_answer():
 # --- Admin dashboard ---
 @app.route("/admin")
 def admin_dashboard():
-    questions = load_questions()
-    return render_template("admin_dashboard.html", questions=questions)
+    # questions = load_questions()
+    return render_template("admin_question.html")
+
+from templates.admin import admin_bp
+app.register_blueprint(admin_bp)
 
 # --- Admin: new question page ---
 @app.route("/admin/new", methods=["GET", "POST"])

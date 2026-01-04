@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin – Create Question</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .form-group { margin-bottom: 16px; }
+    label { font-weight: bold; display: block; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
+    }
+    button { margin-top: 10px; }
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <h1>Create New Question</h1>
+
+  <!-- Statement -->
+  <div class="form-group">
+    <label>Question Statement</label>
+    <textarea id="statement" rows="3"></textarea>
+  </div>
+
+  <!-- Input Type -->
+  <div class="form-group">
+    <label>Input Type</label>
+    <select id="input_type">
+      <option value="reconstruction">Reconstruction</option>
+      <option value="given_cycle">Cycle of given costs</option>
+      <option value="shortest_cycle">Cycle of minimum cost</option>
+      <option value="longest_cycle">Cycle of maximum cost</option>
+      <option value="shortest_path">Shortest Path</option>
+      <option value="mst">Minimum Spanning Tree</option>
+      <option value="preorder">Preorder</option>
+      <option value="inorder">Inorder</option>
+      <option value="postorder">Postorder</option>
+      <option value="bridges">Bridges</option>
+      <option value="hamiltonian">Hamiltonian Path</option>
+      <option value="eulerian">Eulerian Path</option>
+    </select>
+  </div>
+
+  <!-- Directed -->
+  <div class="form-group">
+    <label>Directed Graph?</label>
+    <select id="directed">
+      <option value="false">False</option>
+      <option value="true">True</option>
+    </select>
+  </div>
+
+  <!-- Nodes -->
+  <div class="form-group">
+    <label>Nodes (comma-separated)</label>
+    <input type="text" id="nodes" placeholder="A,B,C,D">
+  </div>
+
+  <!-- Edges -->
+  <div class="form-group">
+    <label>Edges</label>
+    <table id="edgesTable">
+      <thead>
+        <tr>
+          <th>Source</th>
+          <th>Target</th>
+          <th>Position</th>
+          <th>Weight</th>
+          <th>Remove</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="addEdgeRow()">Add Edge</button>
+  </div>
+
+  <button onclick="submitQuestion()">Save Question</button>
+</div>
+
+<script>
+function addEdgeRow(){
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><input></td>
+    <td><input></td>
+    <td><input placeholder="left/right/null"></td>
+    <td><input type="number"></td>
+    <td><button onclick="this.parentElement.parentElement.remove()">X</button></td>
+  `;
+  document.querySelector('#edgesTable tbody').appendChild(row);
+}
+
+async function submitQuestion(){
+  const nodes = document.getElementById('nodes').value
+    .split(',')
+    .map(n => n.trim())
+    .filter(Boolean);
+
+  const edges = [...document.querySelectorAll('#edgesTable tbody tr')]
+    .map(r => {
+      const tds = r.querySelectorAll('input');
+      return {
+        source: tds[0].value.trim(),
+        target: tds[1].value.trim(),
+        position: tds[2].value.trim() || null,
+        weight: tds[3].value ? Number(tds[3].value) : null
+      };
+    });
+
+  const payload = {
+    statement: document.getElementById('statement').value,
+    input_type: document.getElementById('input_type').value,
+    directed: document.getElementById('directed').value === "true",
+    nodes,
+    edges
+  };
+
+  const res = await fetch('/admin/save_question', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json();
+  alert(data.message);
+}
+</script>
+</body>
+</html>
