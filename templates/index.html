@@ -7,8 +7,14 @@
 </head>
 <body>
     <div class="container">
-        <h1>Welcome to Graph Tutor!</h1>
+        <h1>
+            Welcome to Graph Tutor!
+            <div style="text-align: right; flex:1;">
+                <button onclick="openAdmin()">Admin Panel</button>
+            </div>
+        </h1>
         <p>Select a problem type and difficulty to find matching questions:</p>
+
 
         <form id="startForm">
             <label for="type">Problem Type:</label>
@@ -39,7 +45,9 @@
                 <option value="hard">Hard</option>
             </select>
 
-            <button type="submit">Find Questions</button>
+            <div style="text-align: center";>
+                <button type="submit">Find Questions</button>
+            </div>
         </form>
     </div>
 
@@ -51,6 +59,10 @@
             const params = new URLSearchParams({ type, difficulty });
             window.location.href = "/questions?" + params.toString();
         };
+
+        function openAdmin() {
+            window.location.href = "/admin";
+        }
     </script>
 </body>
 </html>

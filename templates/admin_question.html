@@ -30,21 +30,21 @@
     }
 
     .top-actions {
-      display: flex;
       justify-content: space-between;
-      margin-bottom: 20px;
+      /* margin-bottom: 20px; */
     }
   </style>
 </head>
 
 <body>
 <div class="container">
-  <h1>Create New Question</h1>
-
-  <!-- Top actions -->
-  <div class="top-actions">
-    <button onclick="clearForm()" class="danger">Clear Form</button>
-  </div>
+  <h1>
+    Create New Question
+    <!-- Top actions -->
+    <div class="top-actions" style="text-align: right; flex: 1;">
+        <button onclick="clearForm()" class="danger">Clear Form</button>
+    </div>
+  </h1>
 
   <!-- Statement -->
   <div class="form-group">
@@ -75,13 +75,61 @@
   <div class="form-group">
     <label>Directed Graph?</label>
     <select id="directed">
-      <option value="false">False</option>
-      <option value="true">True</option>
+      <option value="false">No</option>
+      <option value="true">Yes</option>
     </select>
   </div>
 
+  <!-- Solution -->
+  <div class="form-group">
+  <label>Solution</label>
+
+  <div id="solutionDisabled" class="disabled-section">
+    <em>No solution input required for this problem type.</em>
+  </div>
+
+  <div id="solutionNodes">
+    <textarea id="solution_nodes"
+    placeholder="Comma-separated nodes, e.g. A,B,C,A"></textarea>
+  </div>
+
+  <div id="solutionCycles">
+    <textarea id="solution_cycles"
+    placeholder="One cycle per line. Example:
+  A,B,C,A
+  A,D,C,A"></textarea>
+  </div>
+
+  <div id="solutionEdges">
+    <textarea id="solution_edges"
+    placeholder="One edge per line. Example:
+  A,B
+  C,D"></textarea>
+  </div>
+
+  <div id="solutionGraph">
+    <p><strong>Solution Graph</strong></p>
+    <input id="solution_nodes_graph" placeholder="Nodes: A,B,C">
+    <table id="solutionEdgesTable">
+    <thead>
+      <tr>
+      <th>Source</th>
+      <th>Target</th>
+      <th>Position</th>
+      <th>Weight</th>
+      <th>Remove</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+    </table>
+    <button id="addSolnEdgeBtn" onclick="addSolnEdgeRow()">Add Edge</button>
+  </div>
+  </div>
+
+
   <!-- Graph Section -->
   <div id="graphSection">
+  <label>Graph</label>
 
     <!-- Nodes -->
     <div class="form-group">
@@ -125,6 +173,18 @@ function addEdgeRow(){
   document.querySelector('#edgesTable tbody').appendChild(row);
 }
 
+function addSolnEdgeRow(){
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><input></td>
+    <td><input></td>
+    <td><input placeholder="left/right/null"></td>
+    <td><input type="number"></td>
+    <td><button onclick="this.parentElement.parentElement.remove()">X</button></td>
+  `;
+  document.querySelector('#solutionEdgesTable tbody').appendChild(row);
+}
+
 function handleInputTypeChange(){
   const type = document.getElementById('input_type').value;
   const graphSection = document.getElementById('graphSection');
@@ -142,7 +202,95 @@ function clearForm(){
   document.getElementById('directed').value = 'false';
   document.getElementById('nodes').value = '';
   document.querySelector('#edgesTable tbody').innerHTML = '';
+  document.getElementById('solution_nodes').value = '';
+  document.getElementById('solution_cycles').value = '';
+  document.getElementById('solution_edges').value = '';
+  document.querySelector('#solutionEdgesTable tbody').innerHTML = '';
+  document.getElementById('solution_nodes_graph').value = '';
   handleInputTypeChange();
+}
+
+function hideAllSolutions(){
+  document.getElementById('solutionDisabled').style.display = 'none';
+  document.getElementById('solutionNodes').style.display = 'none';
+  document.getElementById('solutionCycles').style.display = 'none';
+  document.getElementById('solutionEdges').style.display = 'none';
+  document.getElementById('solutionGraph').style.display = 'none';
+}
+
+function handleInputTypeChange(){
+  const type = document.getElementById('input_type').value;
+  const graphSection = document.getElementById('graphSection');
+
+  if(type === 'reconstruction'){
+    graphSection.classList.add('disabled-section');
+  } else {
+    graphSection.classList.remove('disabled-section');
+  }
+
+  hideAllSolutions();
+
+  if(['mst','hamiltonian','eulerian'].includes(type)){
+    document.getElementById('solutionDisabled').style.display = 'block';
+  }
+  else if(type === 'reconstruction'){
+    document.getElementById('solutionGraph').style.display = 'block';
+  }
+  else if(type === 'bridges'){
+    document.getElementById('solutionEdges').style.display = 'block';
+  }
+  else if(['preorder','inorder','postorder',
+           'shortest_cycle','longest_cycle','shortest_path']
+           .includes(type)){
+    document.getElementById('solutionNodes').style.display = 'block';
+  }
+  else if(type === 'given_cycle'){
+    document.getElementById('solutionCycles').style.display = 'block';
+  }
+}
+
+function parseSolution(type){
+  if(['mst','hamiltonian','eulerian'].includes(type)){
+    return null;
+  }
+
+  if(type === 'reconstruction'){
+    const nodes = document.getElementById('solution_nodes_graph')
+      .value.split(',').map(x=>x.trim()).filter(Boolean);
+
+    const edges = [...document.querySelectorAll('#solutionEdgesTable tbody tr')]
+      .map(r => {
+        const tds = r.querySelectorAll('input');
+        return {
+          source: tds[0].value.trim(),
+          target: tds[1].value.trim(),
+          position: tds[2].value.trim() || null,
+          weight: tds[3].value ? Number(tds[3].value) : null
+        };
+      });
+
+    return { nodes, edges };
+  }
+
+  if(type === 'bridges'){
+    return document.getElementById('solution_edges').value
+      .split('\n')
+      .map(l => l.split(',').map(x=>x.trim()))
+      .filter(e => e.length === 2);
+  }
+
+  if(type === 'given_cycle'){
+    return document.getElementById('solution_cycles').value
+      .split('\n')
+      .map(line => line.split(',').map(x=>x.trim()))
+      .filter(c => c.length > 1);
+  }
+
+  // all node-list solutions
+  return document.getElementById('solution_nodes').value
+    .split(',')
+    .map(x=>x.trim())
+    .filter(Boolean);
 }
 
 async function submitQuestion(){
@@ -162,12 +310,15 @@ async function submitQuestion(){
       };
     });
 
+    const input_type = document.getElementById('input_type').value;
+
   const payload = {
     statement: document.getElementById('statement').value,
-    input_type: document.getElementById('input_type').value,
+    input_type: input_type,
     directed: document.getElementById('directed').value === "true",
     nodes,
-    edges
+    edges,
+    solution: parseSolution(input_type)
   };
 
   const res = await fetch('/admin/save_question', {
