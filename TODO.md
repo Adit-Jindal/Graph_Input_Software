@@ -1,6 +1,5 @@
 - make the graph input method more user-friendly (reconstruction)
 - add difficulty levels
-- admin interface
 - reconstruction logic + testing
 
 ## Checks for Bridges (Edge selection):
