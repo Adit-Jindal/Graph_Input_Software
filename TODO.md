@@ -1,6 +1,7 @@
-- make the graph input method more user-friendly (reconstruction)
-- add difficulty levels
 - reconstruction logic + testing
+- add difficulty levels
+- make the graph input method more user-friendly (reconstruction)
+- user statistics
 
 ## Checks for Bridges (Edge selection):
 - Missing bridges

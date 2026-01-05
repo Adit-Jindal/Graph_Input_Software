@@ -26,6 +26,7 @@ def root_check(G_tree, Gs_tree):
         return False, 'reconst_incorrect_root', [Gs_tree.get_node(Gs_tree.root).tag]
     return True, '', []
 
+
 def parent_child_pairs(G_tree, Gs_tree):
     # Build a mapping from tag (label) to node in Gs_tree
     label_to_node_Gs = {node.tag: node for node in Gs_tree.all_nodes()}
@@ -61,20 +62,89 @@ def parent_child_pairs(G_tree, Gs_tree):
     return incorrect_pairs == 0, "" if incorrect_pairs==0 else "reconst_parent_child_pairs", [incorrect_pairs]
 
 
+def detect_child_swap(G_true: nx.DiGraph, G_student: nx.DiGraph):
+    """
+    Detects left/right child swaps in a binary tree.
+    Assumes:
+    - Parent-child relationships are already correct
+    - Edge attribute 'position' stores 'left' or 'right'
+    """
 
-def child_swap(G_tree, Gs_tree):
-    node_tags = [node.tag for node in G_tree.nodes.values()]
+    swapped_nodes = 0
+
+    for parent in G_true.nodes:
+        # True tree children with positions
+        true_children = {
+            data.get("position"): v
+            for _, v, data in G_true.out_edges(parent, data=True)
+            if data.get("position") in ("left", "right")
+        }
+
+        # Student tree children with positions
+        student_children = {
+            data.get("position"): v
+            for _, v, data in G_student.out_edges(parent, data=True)
+            if data.get("position") in ("left", "right")
+        }
+
+        # Only meaningful when both left and right exist
+        if set(true_children.keys()) == {"left", "right"}:
+            if set(student_children.keys()) != {"left", "right"}:
+                continue  # structural issue handled elsewhere
+
+            # Detect swap
+            if (
+                true_children["left"] == student_children["right"]
+                and true_children["right"] == student_children["left"]
+            ):
+                swapped_nodes += 1
+
+    if swapped_nodes > 0:
+        return False, "reconst_child_nodes_order", [swapped_nodes]
+
+    return True, "", []
+
+
+def detect_child_swaps(G_true, G_student):
+    """
+    Detect left/right child swaps in a binary tree.
+    Uses edge attribute 'position' ('left' or 'right').
+
+    Returns:
+        (bool, error_code, metadata)
+    """
+
     swapped = 0
-    for tag in node_tags:
-        tr1 = G_tree.children(next((n for n in G_tree.nodes.values() if n.tag == tag), None).identifier)
-        tr2 = Gs_tree.children(next((n for n in Gs_tree.nodes.values() if n.tag == tag), None).identifier)
-        tr1 = [child.tag for child in tr1]
-        tr2 = [child.tag for child in tr2]
-        if tr1 != tr2:
+
+    for parent in G_true.nodes:
+        # ---- Build left/right map for TRUE tree ----
+        true_children = {
+            "right": "right",
+            "left": "left"
+        }
+        for _, child, data in G_true.out_edges(parent, data=True):
+            pos = data.get("position")
+            if pos in ("left", "right"):
+                true_children[pos] = child
+
+        # ---- Build left/right map for STUDENT tree ----
+        student_children = {
+            "right": "right",
+            "left": "left"
+        }
+        for _, child, data in G_student.out_edges(parent, data=True):
+            pos = data.get("position")
+            if pos in ("left", "right"):
+                student_children[pos] = child
+
+        # ---- Detect swap ----
+        if true_children["left"] != student_children["left"] or true_children["right"] != student_children["right"]:
             swapped += 1
+
     if swapped > 0:
-        return False, 'reconst_child_nodes_order', [swapped]
-    return True, '', []
+        return False, "reconst_child_nodes_order", [swapped]
+
+    return True, "", []
 
 
 def diff_reconstr(input_json, solution_json):
@@ -83,25 +153,25 @@ def diff_reconstr(input_json, solution_json):
     Runs sequential checks and stops at first failure,
     but returns results for all tests run until that point.
     """
-    G = read_and_convert_to_nx(input_json)
+    Ga = read_and_convert_to_nx(input_json)
     Gs = read_and_convert_to_nx(solution_json)
 
     results = {}
 
     # --- 1️⃣ Node existence ---
-    verdict, hint_key, params = nodes_check(set(G.nodes()), set(Gs.nodes()))
+    verdict, hint_key, params = nodes_check(set(Ga.nodes()), set(Gs.nodes()))
     results["reconst_missing_nodes"] = (verdict, params)
     if not verdict:
         return results
 
     # --- 2️⃣ Structure validity ---
-    verdict, hint_key, params = edges_check(G)
+    verdict, hint_key, params = edges_check(Ga)
     results["reconst_cycle_exists"] = (verdict, params)
     if not verdict:
         return results
 
     # --- Convert to treelib structures ---
-    G_tree = nx_to_tr(G)
+    G_tree = nx_to_tr(Ga)
     Gs_tree = nx_to_tr(Gs)
 
     # --- 3️⃣ Root check ---
@@ -117,7 +187,7 @@ def diff_reconstr(input_json, solution_json):
         return results
 
     # --- 5️⃣ Child order check ---
-    verdict, hint_key, params = child_swap(G_tree, Gs_tree)
+    verdict, hint_key, params = detect_child_swaps(Ga, Gs)
     results["reconst_child_nodes_order"] = (verdict, params)
 
     return results

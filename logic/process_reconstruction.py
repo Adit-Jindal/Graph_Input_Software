@@ -6,8 +6,8 @@ HINT_TEMPLATES = {
         "correct": "Your tree has the correct number of nodes."
     },
     "reconst_cycle_exists": {
-        "wrong": "Your structure has a cycle.",
-        "correct": "Your structure has no cycles."
+        "wrong": "Your structure has a cycle (considered without direction) or is disconnected.",
+        "correct": "Your structure has no cycles and is connected."
     },
     "reconst_incorrect_root": {
         "wrong": "Root node is incorrect — it should be {0}.",
@@ -26,8 +26,7 @@ HINT_TEMPLATES = {
 def process_reconstruction_submission(user_json, solution_json, hint_templates, difficulty):
     results = diff_reconstr(user_json, solution_json)
 
-    if all(v[0] for v in results.values()):
-        return {"correct": True, "differences": [], "hints": ["Perfect! Your reconstruction is correct."]}
+    correct = all(v[0] for v in results.values())
 
     check_order = [
         "reconst_missing_nodes",
@@ -54,4 +53,4 @@ def process_reconstruction_submission(user_json, solution_json, hint_templates, 
 
     if difficulty == "easy" and hint_texts: hint_texts = [hint_texts[-1]]
 
-    return {"correct": False, "differences": filtered_differences, "hints": hint_texts}
+    return {"correct": correct, "differences": filtered_differences, "hints": hint_texts}
